@@ -1,0 +1,37 @@
+name: Update Electronics Deals (Every 12h)
+
+on:
+  schedule:
+    # UTC 00:00 & 12:00 = 台灣時間每日 08:00 與 20:00
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-deals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch latest cheap electronics deals
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/update_deals.py
+
+      - name: Commit updated deals and price history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/deals.json data/history.json
+          git diff --staged --quiet || git commit -m "chore: update deals & history ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git push

@@ -21,7 +21,8 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="btnGhSettings" class="btn btn-ghost">⚙️ GitHub 同步設定</button>
+        <button id="btnSafeGuide" class="btn btn-ghost">🛡️ 避雷清單</button>
+        <button id="btnGhSettings" class="btn btn-ghost">⚙️ GitHub 同步</button>
         <button id="btnCloudRefresh" class="btn btn-primary">🔄 立即雲端更新</button>
       </div>
     </div>
@@ -42,26 +43,31 @@
       <form id="addModelForm" class="add-form">
         <div class="form-group">
           <label for="modelName">型號 / 關鍵字 *</label>
-          <input id="modelName" type="text" placeholder="例如：Sony WH-1000XM5、RTX 4070 Super" required />
+          <input id="modelName" type="text" placeholder="例如：Sony WH-1000XM5、Garmin vivoactive 6" required />
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="targetPrice">目標預算 (NT$)</label>
+            <label for="targetPrice">目標預算上限 (NT$)</label>
             <input id="targetPrice" type="number" min="0" step="100" placeholder="選填，如 7500" />
           </div>
           <div class="form-group">
-            <label for="modelCategory">分類</label>
-            <select id="modelCategory">
-              <option value="耳機 / 音訊">耳機 / 音訊</option>
-              <option value="筆電 / 平板">筆電 / 平板</option>
-              <option value="顯示卡 / PC 零件">顯示卡 / PC 零件</option>
-              <option value="手機 / 穿戴">手機 / 穿戴</option>
-              <option value="相機 / 攝影">相機 / 攝影</option>
-              <option value="遊戲機 / 周邊">遊戲機 / 周邊</option>
-              <option value="其他電子產品" selected>其他電子產品</option>
-            </select>
+            <label for="minPrice">最低合理價 (防配件)</label>
+            <input id="minPrice" type="number" min="0" step="100" placeholder="選填，自動推算" />
           </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modelCategory">分類</label>
+          <select id="modelCategory">
+            <option value="耳機 / 音訊">耳機 / 音訊</option>
+            <option value="筆電 / 平板">筆電 / 平板</option>
+            <option value="顯示卡 / PC 零件">顯示卡 / PC 零件</option>
+            <option value="手機 / 穿戴">手機 / 穿戴</option>
+            <option value="相機 / 攝影">相機 / 攝影</option>
+            <option value="遊戲機 / 周邊">遊戲機 / 周邊</option>
+            <option value="其他電子產品" selected>其他電子產品</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -102,12 +108,16 @@
           <div class="kpi-label">低於目標預算</div>
           <div id="kpiUnderBudget" class="kpi-value">0</div>
         </div>
+        <div class="kpi-card kpi-trust">
+          <div class="kpi-label">高保障 / 保固內</div>
+          <div id="kpiTrusted" class="kpi-value">0</div>
+        </div>
       </div>
 
       <div id="modelFilterPills" class="pill-bar"></div>
 
       <div class="controls-bar">
-        <input id="searchInput" type="search" class="search-input" placeholder="搜尋標題、平台..." />
+        <input id="searchInput" type="search" class="search-input" placeholder="搜尋標題、平台、地區、保固..." />
         <select id="marketFilter" class="control-select">
           <option value="all">全部市場</option>
           <option value="tw_ecom">🇹🇼 台灣電商</option>
@@ -123,17 +133,82 @@
           <option value="price_asc">價格：低 → 高</option>
           <option value="price_desc">價格：高 → 低</option>
           <option value="under_budget">最划算（低於目標價）</option>
+          <option value="trust_first">高保障優先</option>
           <option value="newest">最新找到</option>
         </select>
         <label class="toggle-budget">
           <input id="onlyUnderBudget" type="checkbox" />
-          <span>只看低於預算</span>
+          <span>🔥 只看低於預算</span>
+        </label>
+        <label class="toggle-trust">
+          <input id="onlyTrusted" type="checkbox" />
+          <span>🛡️ 只看高保障 / 保固內</span>
         </label>
       </div>
 
       <div id="dealsGrid" class="deals-grid"></div>
     </section>
   </main>
+
+  <!-- Edit Model Modal -->
+  <div id="editModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>✏️ 修改追蹤型號條件</h3>
+        <button id="closeEditModal" class="btn-icon">✕</button>
+      </div>
+      <form id="editModelForm" class="modal-body">
+        <input id="editModelId" type="hidden" />
+        <div class="form-group">
+          <label for="editModelName">型號 / 關鍵字 *</label>
+          <input id="editModelName" type="text" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTargetPrice">目標預算上限 (NT$)</label>
+            <input id="editTargetPrice" type="number" min="0" step="100" placeholder="留空表示不限" />
+          </div>
+          <div class="form-group">
+            <label for="editMinPrice">最低合理價 (防配件)</label>
+            <input id="editMinPrice" type="number" min="0" step="100" placeholder="留空自動推算" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editModelCategory">分類</label>
+          <select id="editModelCategory">
+            <option value="耳機 / 音訊">耳機 / 音訊</option>
+            <option value="筆電 / 平板">筆電 / 平板</option>
+            <option value="顯示卡 / PC 零件">顯示卡 / PC 零件</option>
+            <option value="手機 / 穿戴">手機 / 穿戴</option>
+            <option value="相機 / 攝影">相機 / 攝影</option>
+            <option value="遊戲機 / 周邊">遊戲機 / 周邊</option>
+            <option value="其他電子產品">其他電子產品</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>新舊偏好</label>
+          <div class="radio-row">
+            <label class="chip-check"><input type="radio" name="editCondition" value="any" /><span>不限</span></label>
+            <label class="chip-check"><input type="radio" name="editCondition" value="new" /><span>僅全新</span></label>
+            <label class="chip-check"><input type="radio" name="editCondition" value="used" /><span>二手 / 福利</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>搜尋市場</label>
+          <div class="checkbox-row">
+            <label class="chip-check"><input type="checkbox" name="editMarkets" value="tw_ecom" /><span>🇹🇼 台灣電商</span></label>
+            <label class="chip-check"><input type="checkbox" name="editMarkets" value="secondhand" /><span>♻️ 二手福利</span></label>
+            <label class="chip-check"><input type="checkbox" name="editMarkets" value="overseas" /><span>🌏 海外電商</span></label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelEdit" class="btn btn-ghost">取消</button>
+          <button type="submit" class="btn btn-primary">💾 儲存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- GitHub Sync Settings Modal -->
   <div id="ghModal" class="modal hidden">
@@ -144,7 +219,7 @@
         <button id="closeGhModal" class="btn-icon">✕</button>
       </div>
       <div class="modal-body">
-        <p class="modal-desc">設定後，你在手機或公司電腦網頁上「新增／刪除型號」與「立即雲端更新」都會自動同步到 GitHub（Token 只存在你目前瀏覽器，不會上傳）。</p>
+        <p class="modal-desc">設定後，你在手機或電腦網頁上「新增／修改／刪除型號」與「立即雲端更新」都會自動同步到 GitHub（Token 只存在你目前瀏覽器，不會上傳）。</p>
         <div class="form-group">
           <label for="ghOwner">GitHub 帳號 (Owner)</label>
           <input id="ghOwner" type="text" placeholder="例如：your-username" />
@@ -162,6 +237,24 @@
           <button id="btnClearGh" class="btn btn-danger-ghost">清除設定</button>
           <button id="btnSaveGh" class="btn btn-primary">儲存並連線</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buyer Safety Checklist Modal -->
+  <div id="safeModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🛡️ 買便宜 3C 避雷檢核清單</h3>
+        <button id="closeSafeModal" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body safe-list">
+        <div class="safe-item"><strong>1. 優先挑「🟢 高保障直營」：</strong>PChome 24h、momo、Amazon 自營享完整退換貨與鑑賞期，價差不到 10% 建議優先買直營。</div>
+        <div class="safe-item"><strong>2. 二手必看「發票／保固／面交」：</strong>PTT 或二手平台優先找標有 <code>有發票</code>、<code>保固內</code>、<code>可面交</code> 的賣家；高單價（超過 NT$5,000）盡量當面驗機。</div>
+        <div class="safe-item"><strong>3. 驗機必查 4 件事：</strong>官網查序號保固日期、電池健康度／充電循環、外觀與螢幕亮暗點、確認原廠盒裝與配件齊全。</div>
+        <div class="safe-item"><strong>4. 防詐騙警覺：</strong>低於市價 5 折以上、要求加 LINE 私下匯款、或只拍網圖無實拍者一律跳過！</div>
+        <div class="safe-item"><strong>5. 海外購買試算：</strong>Amazon US / JP 建議額外加計約 10~15% 運費與關稅，並先確認該品牌是否提供全球保固。</div>
       </div>
     </div>
   </div>

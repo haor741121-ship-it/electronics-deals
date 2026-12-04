@@ -4,6 +4,7 @@ const STORAGE_LOCAL_WL_KEY = 'edeals_local_watchlist_v1';
 const state = {
   models: [],
   deals: [],
+  history: {},
   lastUpdated: null,
   selectedModelId: 'all',
   ghConfig: loadGhConfig(),
@@ -18,14 +19,17 @@ const MARKET_LABELS = {
 
 const COND_LABELS = { new: '全新', used: '二手', refurbished: '福利品' };
 
+const TRUST_META = {
+  high: { text: '🟢 高保障直營', cls: 'tag-trust-high', score: 3 },
+  medium: { text: '🟡 二手 / 比價', cls: 'tag-trust-med', score: 2 },
+  caution: { text: '⚠️ 異常低價留意', cls: 'tag-trust-caution', score: 1 },
+};
+
 function detectGhFromUrl() {
   const host = window.location.hostname || '';
   const pathParts = window.location.pathname.split('/').filter(Boolean);
   if (host.endsWith('.github.io')) {
-    return {
-      owner: host.replace('.github.io', ''),
-      repo: pathParts[0] || '',
-    };
+    return { owner: host.replace('.github.io', ''), repo: pathParts[0] || '' };
   }
   return { owner: '', repo: '' };
 }
@@ -77,8 +81,16 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function normalizeSearchQuery(str) {
+  return String(str || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[™®©]/g, '')
+    .trim();
+}
+
 function buildQuickSearchLinks(modelName) {
-  const q = encodeURIComponent(modelName);
+  const q = encodeURIComponent(normalizeSearchQuery(modelName));
   return [
     { label: 'BigGo', url: `https://biggo.com.tw/s/${q}/?sort=lp` },
     { label: 'PChome', url: `https://24h.pchome.com.tw/search/?q=${q}` },
@@ -116,9 +128,7 @@ async function fetchWatchlistFromGitHub() {
 
 async function saveWatchlistToGitHub(models, commitMsg) {
   const { owner, repo, token } = state.ghConfig;
-  if (!state.watchlistSha) {
-    await fetchWatchlistFromGitHub();
-  }
+  if (!state.watchlistSha) await fetchWatchlistFromGitHub();
   const content = JSON.stringify({ models }, null, 2) + '\n';
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/watchlist.json`, {
     method: 'PUT',
@@ -127,11 +137,7 @@ async function saveWatchlistToGitHub(models, commitMsg) {
       Accept: 'application/vnd.github+json',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      message: commitMsg,
-      content: b64EncodeUtf8(content),
-      sha: state.watchlistSha,
-    }),
+    body: JSON.stringify({ message: commitMsg, content: b64EncodeUtf8(content), sha: state.watchlistSha }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -161,7 +167,7 @@ async function triggerCloudRefresh() {
     }
   );
   if (res.status === 204) {
-    showToast('✅ 已觸發雲端抓價！約 1~2 分鐘後重新整理頁面即可看到最新價格');
+    showToast('✅ 已觸發雲端抓價！約 1 分鐘後重新整理頁面即可看到最新價格');
   } else {
     const err = await res.json().catch(() => ({}));
     showToast('觸發失敗：' + (err.message || res.status));
@@ -186,7 +192,7 @@ async function loadData() {
       statusEl.textContent = '本機預覽（設定 Token 可雲端同步）';
       statusEl.classList.remove('synced');
     }
-  } catch (e) {
+  } catch {
     const localOverride = localStorage.getItem(STORAGE_LOCAL_WL_KEY);
     if (localOverride) state.models = JSON.parse(localOverride);
   }
@@ -198,6 +204,14 @@ async function loadData() {
     state.lastUpdated = dealsData.last_updated || null;
   } catch {}
 
+  try {
+    const histRes = await fetch(`./data/history.json${bust}`);
+    if (histRes.ok) {
+      const histData = await histRes.json();
+      state.history = histData.models || {};
+    }
+  } catch {}
+
   renderAll();
 }
 
@@ -206,15 +220,37 @@ async function persistModels(newModels, commitMsg) {
   if (isGhSynced()) {
     try {
       await saveWatchlistToGitHub(newModels, commitMsg);
-      showToast('✅ 已同步到 GitHub！下次排程（或按立即更新）將生效');
+      showToast('✅ 已同步到 GitHub！點「立即雲端更新」即可套用新條件');
     } catch (e) {
       showToast('GitHub 同步失敗：' + e.message);
     }
   } else {
     localStorage.setItem(STORAGE_LOCAL_WL_KEY, JSON.stringify(newModels));
-    showToast('已更新本機清單（點右上角「GitHub 同步設定」即可同步到雲端）');
+    showToast('已更新本機清單（點右上角「GitHub 同步」可同步雲端）');
   }
   renderAll();
+}
+
+function openEditModal(modelId) {
+  const m = state.models.find((item) => item.id === modelId);
+  if (!m) return;
+  document.getElementById('editModelId').value = m.id;
+  document.getElementById('editModelName').value = m.name || '';
+  document.getElementById('editTargetPrice').value = m.target_price_twd ?? '';
+  document.getElementById('editMinPrice').value = m.min_price_twd ?? '';
+  document.getElementById('editModelCategory').value = m.category || '其他電子產品';
+
+  const cond = m.condition || 'any';
+  document.querySelectorAll('input[name="editCondition"]').forEach((r) => {
+    r.checked = r.value === cond;
+  });
+
+  const markets = m.markets || ['tw_ecom', 'secondhand', 'overseas'];
+  document.querySelectorAll('input[name="editMarkets"]').forEach((c) => {
+    c.checked = markets.includes(c.value);
+  });
+
+  document.getElementById('editModal').classList.remove('hidden');
 }
 
 function renderWatchlist() {
@@ -231,7 +267,13 @@ function renderWatchlist() {
       .map((l) => `<a class="quick-link" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`)
       .join('');
     const targetStr = m.target_price_twd ? `預算 ≤ ${fmtPrice(m.target_price_twd)}` : '不限預算';
+    const minStr = m.min_price_twd ? ` • 最低 ≥ ${fmtPrice(m.min_price_twd)}` : '';
     const condStr = m.condition === 'new' ? '僅全新' : m.condition === 'used' ? '二手/福利' : '新舊不限';
+    const hist = state.history[m.id];
+    const histHtml = hist?.all_time_low_twd
+      ? `<div class="model-history">🏆 歷史最低：${fmtPrice(hist.all_time_low_twd)}${hist.previous_low_twd && hist.last_low_twd && hist.last_low_twd < hist.previous_low_twd ? `（較前次降 ${fmtPrice(hist.previous_low_twd - hist.last_low_twd)}）` : ''}</div>`
+      : '';
+
     return `
       <div class="model-card ${m.enabled === false ? 'disabled' : ''}">
         <div class="model-card-top">
@@ -239,14 +281,14 @@ function renderWatchlist() {
             <div class="model-name" data-filter-model="${escapeHtml(m.id)}">${escapeHtml(m.name)}</div>
             <div class="model-meta">
               <span>${escapeHtml(m.category || '電子產品')}</span>
-              <span>•</span><span>${targetStr}</span>
+              <span>•</span><span>${targetStr}${minStr}</span>
               <span>•</span><span>${condStr}</span>
             </div>
+            ${histHtml}
           </div>
           <div class="model-actions">
-            <button class="btn btn-sm btn-ghost" data-toggle-model="${escapeHtml(m.id)}">
-              ${m.enabled !== false ? '暫停' : '啟用'}
-            </button>
+            <button class="btn btn-sm btn-ghost" data-edit-model="${escapeHtml(m.id)}">✏️ 編輯</button>
+            <button class="btn btn-sm btn-ghost" data-toggle-model="${escapeHtml(m.id)}">${m.enabled !== false ? '暫停' : '啟用'}</button>
             <button class="btn btn-sm btn-danger-ghost" data-delete-model="${escapeHtml(m.id)}">刪除</button>
           </div>
         </div>
@@ -262,6 +304,10 @@ function renderWatchlist() {
       renderModelPills();
       renderDeals();
     });
+  });
+
+  container.querySelectorAll('[data-edit-model]').forEach((btn) => {
+    btn.addEventListener('click', () => openEditModal(btn.dataset.editModel));
   });
 
   container.querySelectorAll('[data-delete-model]').forEach((btn) => {
@@ -286,11 +332,13 @@ function renderWatchlist() {
 
 function renderModelPills() {
   const bar = document.getElementById('modelFilterPills');
+  const modelIds = new Set(state.models.map((m) => m.id));
+  const validDeals = state.deals.filter((d) => modelIds.has(d.model_id));
   const pills = [
-    `<button class="pill ${state.selectedModelId === 'all' ? 'active' : ''}" data-pill="all">全部型號 (${state.deals.length})</button>`,
+    `<button class="pill ${state.selectedModelId === 'all' ? 'active' : ''}" data-pill="all">全部型號 (${validDeals.length})</button>`,
   ];
   for (const m of state.models) {
-    const count = state.deals.filter((d) => d.model_id === m.id).length;
+    const count = validDeals.filter((d) => d.model_id === m.id).length;
     pills.push(
       `<button class="pill ${state.selectedModelId === m.id ? 'active' : ''}" data-pill="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${count})</button>`
     );
@@ -305,6 +353,12 @@ function renderModelPills() {
   });
 }
 
+function isDealTrusted(d) {
+  if (d.trust_level === 'high') return true;
+  const badges = d.trust_badges || [];
+  return badges.some((b) => b.includes('保固') || b.includes('發票') || b.includes('直營') || b.includes('未拆'));
+}
+
 function renderDeals() {
   const modelMap = new Map(state.models.map((m) => [m.id, m]));
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -312,6 +366,7 @@ function renderDeals() {
   const conditionFilter = document.getElementById('conditionFilter').value;
   const sortMode = document.getElementById('sortSelect').value;
   const onlyUnderBudget = document.getElementById('onlyUnderBudget').checked;
+  const onlyTrusted = document.getElementById('onlyTrusted').checked;
 
   const enriched = state.deals
     .filter((d) => modelMap.has(d.model_id))
@@ -320,12 +375,15 @@ function renderDeals() {
       const target = model?.target_price_twd ?? null;
       const isUnderBudget = target != null && d.price_twd != null && d.price_twd <= target;
       const diff = target != null && d.price_twd != null ? target - d.price_twd : -Infinity;
-      return { ...d, target_price_twd: target, isUnderBudget, budgetSavings: diff };
+      const trusted = isDealTrusted(d);
+      const trustScore = TRUST_META[d.trust_level]?.score ?? 2;
+      return { ...d, target_price_twd: target, isUnderBudget, budgetSavings: diff, trusted, trustScore };
     });
 
   document.getElementById('kpiModels').textContent = state.models.filter((m) => m.enabled !== false).length;
   document.getElementById('kpiDeals').textContent = enriched.length;
   document.getElementById('kpiUnderBudget').textContent = enriched.filter((d) => d.isUnderBudget).length;
+  document.getElementById('kpiTrusted').textContent = enriched.filter((d) => d.trusted).length;
   document.getElementById('tabDealsCount').textContent = enriched.length;
   document.getElementById('lastUpdated').textContent = '最後更新：' + fmtTime(state.lastUpdated);
 
@@ -335,38 +393,53 @@ function renderDeals() {
     if (conditionFilter === 'new' && d.condition !== 'new') return false;
     if (conditionFilter === 'used' && d.condition === 'new') return false;
     if (onlyUnderBudget && !d.isUnderBudget) return false;
-    if (q && !`${d.title} ${d.model_name} ${d.platform}`.toLowerCase().includes(q)) return false;
+    if (onlyTrusted && !d.trusted) return false;
+    if (q) {
+      const hay = `${d.title} ${d.model_name} ${d.platform} ${(d.trust_badges || []).join(' ')} ${d.location || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
 
   if (sortMode === 'price_asc') list.sort((a, b) => (a.price_twd ?? 9e9) - (b.price_twd ?? 9e9));
   else if (sortMode === 'price_desc') list.sort((a, b) => (b.price_twd ?? 0) - (a.price_twd ?? 0));
   else if (sortMode === 'under_budget') list.sort((a, b) => b.budgetSavings - a.budgetSavings);
+  else if (sortMode === 'trust_first') list.sort((a, b) => b.trustScore - a.trustScore || (a.price_twd ?? 9e9) - (b.price_twd ?? 9e9));
   else if (sortMode === 'newest') list.sort((a, b) => String(b.found_at || '').localeCompare(String(a.found_at || '')));
 
   const grid = document.getElementById('dealsGrid');
   if (list.length === 0) {
-    grid.innerHTML = `<div class="empty-state">目前沒有符合條件的低價物件。<br/>新增型號後，請點右上角「🔄 立即雲端更新」或等待下次 08:00 / 20:00 自動更新。</div>`;
+    grid.innerHTML = `<div class="empty-state">目前沒有符合條件的低價物件。<br/>試試放寬篩選條件，或點擊右上角「🔄 立即雲端更新」！</div>`;
     return;
   }
 
   grid.innerHTML = list.map((d) => {
     const mInfo = MARKET_LABELS[d.market] || { text: d.market, cls: 'tag-tw' };
     const cLabel = COND_LABELS[d.condition] || '不限';
+    const tInfo = TRUST_META[d.trust_level] || TRUST_META.medium;
+    const atlBadge = d.is_all_time_low ? `<span class="tag tag-atl">🏆 歷史新低</span>` : '';
+    const dropBadge = d.price_drop_twd > 0 ? `<span class="tag tag-deal">📉 降 ${fmtPrice(d.price_drop_twd)}</span>` : '';
     const saveBadge = d.isUnderBudget ? `<span class="tag tag-deal">🔥 低於預算省 ${fmtPrice(d.budgetSavings)}</span>` : '';
+    const featureBadges = (d.trust_badges || [])
+      .slice(0, 4)
+      .map((b) => `<span class="tag tag-feature">${escapeHtml(b)}</span>`)
+      .join('');
+    const locBadge = d.location ? `<span class="tag tag-cond">📍 ${escapeHtml(d.location)}</span>` : '';
     const subPrice = d.currency_note && d.currency_note !== 'NT$'
       ? escapeHtml(d.currency_note)
       : d.original_price && d.original_price > d.price_twd
       ? `原價 ${fmtPrice(d.original_price)}` : '';
 
     return `
-      <article class="deal-card ${d.isUnderBudget ? 'under-budget' : ''}">
+      <article class="deal-card ${d.isUnderBudget ? 'under-budget' : ''} ${d.trust_level === 'caution' ? 'caution-card' : ''}">
         <div>
           <div class="deal-badges">
+            <span class="tag ${tInfo.cls}">${tInfo.text}</span>
             <span class="tag ${mInfo.cls}">${mInfo.text}</span>
             <span class="tag tag-cond">${cLabel}</span>
-            ${saveBadge}
+            ${atlBadge}${dropBadge}${saveBadge}${locBadge}
           </div>
+          ${featureBadges ? `<div class="deal-badges" style="margin-top:5px;">${featureBadges}</div>` : ''}
           <div class="deal-model" style="margin-top:8px;">${escapeHtml(d.model_name)}</div>
           <div class="deal-title" title="${escapeHtml(d.title)}">${escapeHtml(d.title)}</div>
         </div>
@@ -404,11 +477,13 @@ function openGhModal() {
   document.getElementById('ghModal').classList.remove('hidden');
 }
 
+// Add Model
 document.getElementById('addModelForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = document.getElementById('modelName').value.trim();
   if (!name) return;
   const targetPrice = document.getElementById('targetPrice').value.trim();
+  const minPrice = document.getElementById('minPrice').value.trim();
   const category = document.getElementById('modelCategory').value;
   const condition = document.querySelector('input[name="condition"]:checked')?.value || 'any';
   const markets = Array.from(document.querySelectorAll('input[name="markets"]:checked')).map((c) => c.value);
@@ -418,6 +493,7 @@ document.getElementById('addModelForm').addEventListener('submit', async (e) => 
     name,
     category,
     target_price_twd: targetPrice ? Number(targetPrice) : null,
+    min_price_twd: minPrice ? Number(minPrice) : null,
     condition,
     markets: markets.length ? markets : ['tw_ecom', 'secondhand', 'overseas'],
     enabled: true,
@@ -426,12 +502,53 @@ document.getElementById('addModelForm').addEventListener('submit', async (e) => 
 
   document.getElementById('modelName').value = '';
   document.getElementById('targetPrice').value = '';
+  document.getElementById('minPrice').value = '';
   await persistModels([...state.models, newItem], `Add model: ${name}`);
 });
+
+// Edit Model Save
+document.getElementById('editModelForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('editModelId').value;
+  const name = document.getElementById('editModelName').value.trim();
+  if (!name) return;
+  const targetVal = document.getElementById('editTargetPrice').value.trim();
+  const minVal = document.getElementById('editMinPrice').value.trim();
+  const category = document.getElementById('editModelCategory').value;
+  const condition = document.querySelector('input[name="editCondition"]:checked')?.value || 'any';
+  const markets = Array.from(document.querySelectorAll('input[name="editMarkets"]:checked')).map((c) => c.value);
+
+  const updated = state.models.map((m) =>
+    m.id === id
+      ? {
+          ...m,
+          name,
+          category,
+          target_price_twd: targetVal ? Number(targetVal) : null,
+          min_price_twd: minVal ? Number(minVal) : null,
+          condition,
+          markets: markets.length ? markets : ['tw_ecom', 'secondhand', 'overseas'],
+          updated_at: new Date().toISOString(),
+        }
+      : m
+  );
+
+  document.getElementById('editModal').classList.add('hidden');
+  await persistModels(updated, `Edit model: ${name}`);
+});
+
+// Modals
+document.getElementById('closeEditModal').addEventListener('click', () => document.getElementById('editModal').classList.add('hidden'));
+document.getElementById('btnCancelEdit').addEventListener('click', () => document.getElementById('editModal').classList.add('hidden'));
+document.querySelector('#editModal .modal-backdrop').addEventListener('click', () => document.getElementById('editModal').classList.add('hidden'));
 
 document.getElementById('btnGhSettings').addEventListener('click', openGhModal);
 document.getElementById('closeGhModal').addEventListener('click', () => document.getElementById('ghModal').classList.add('hidden'));
 document.querySelector('#ghModal .modal-backdrop').addEventListener('click', () => document.getElementById('ghModal').classList.add('hidden'));
+
+document.getElementById('btnSafeGuide').addEventListener('click', () => document.getElementById('safeModal').classList.remove('hidden'));
+document.getElementById('closeSafeModal').addEventListener('click', () => document.getElementById('safeModal').classList.add('hidden'));
+document.querySelector('#safeModal .modal-backdrop').addEventListener('click', () => document.getElementById('safeModal').classList.add('hidden'));
 
 document.getElementById('btnSaveGh').addEventListener('click', async () => {
   state.ghConfig = {
@@ -457,7 +574,7 @@ document.getElementById('btnClearGh').addEventListener('click', async () => {
 
 document.getElementById('btnCloudRefresh').addEventListener('click', triggerCloudRefresh);
 
-['searchInput', 'marketFilter', 'conditionFilter', 'sortSelect', 'onlyUnderBudget'].forEach((id) => {
+['searchInput', 'marketFilter', 'conditionFilter', 'sortSelect', 'onlyUnderBudget', 'onlyTrusted'].forEach((id) => {
   document.getElementById(id).addEventListener('input', renderDeals);
   document.getElementById(id).addEventListener('change', renderDeals);
 });
