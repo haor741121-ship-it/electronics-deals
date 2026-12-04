@@ -225,24 +225,52 @@ async function triggerCloudRefresh() {
     showToast('請先設定 GitHub Token 即可一鍵觸發雲端抓價');
     return;
   }
+  const btn = document.getElementById('btnCloudRefresh');
+  btn.disabled = true;
+  btn.textContent = '⏳ 觸發中...';
+
   const { owner, repo, token } = state.ghConfig;
-  const res = await fetch(
-    `https://api.github.com/repos/${owner}/${repo}/actions/workflows/update-deals.yml/dispatches`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ ref: 'main' }),
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/update-deals.yml/dispatches`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ref: 'main' }),
+      }
+    );
+    if (res.status === 204) {
+      let left = 60;
+      btn.textContent = `⏳ 抓價中 (${left}s)`;
+      showToast('✅ 已觸發雲端抓價！60 秒後將自動刷新畫面');
+      clearInterval(triggerCloudRefresh._timer);
+      triggerCloudRefresh._timer = setInterval(async () => {
+        left -= 1;
+        if (left > 0) {
+          btn.textContent = `⏳ 抓價中 (${left}s)`;
+        } else {
+          clearInterval(triggerCloudRefresh._timer);
+          btn.textContent = '⏳ 載入中...';
+          await loadData();
+          btn.disabled = false;
+          btn.textContent = '☁️ 雲端抓價';
+          showToast('🎉 雲端抓價完成，已自動刷新最新資料！');
+        }
+      }, 1000);
+    } else {
+      const err = await res.json().catch(() => ({}));
+      showToast('觸發失敗：' + (err.message || res.status));
+      btn.disabled = false;
+      btn.textContent = '☁️ 雲端抓價';
     }
-  );
-  if (res.status === 204) {
-    showToast('✅ 已觸發雲端抓價！約 1 分鐘後重新整理頁面即可看到最新價格');
-  } else {
-    const err = await res.json().catch(() => ({}));
-    showToast('觸發失敗：' + (err.message || res.status));
+  } catch (e) {
+    showToast('連線失敗：' + e.message);
+    btn.disabled = false;
+    btn.textContent = '☁️ 雲端抓價';
   }
 }
 
