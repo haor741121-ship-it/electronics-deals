@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T14:12:09+08:00",
+  "last_updated": "2026-12-04T14:26:21+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
@@ -15,7 +15,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP79",
@@ -29,21 +29,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-04T14:12:09+08:00"
-    },
-    {
-      "id": "pchome-DCBR00-A900IRFRX",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "Go Color 7 (Gen II) 彩色電子閱讀器 - 黑色",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "pchome-DCBR00-A900IR33I",
@@ -57,7 +43,21 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
+    },
+    {
+      "id": "pchome-DCBR00-A900IRFRX",
+      "model_id": "m-cdro6ljw",
+      "model_name": "文石 BOOX Go Color (Gen II) 7",
+      "title": "Go Color 7 (Gen II) 彩色電子閱讀器 - 黑色",
+      "price_twd": 8580,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP7Z",
@@ -71,7 +71,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP74",
@@ -85,7 +85,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "link-biggo-m-cdro6ljw",
@@ -99,7 +99,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://biggo.com.tw/s/%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207/?sort=lp",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "link-amzus-m-cdro6ljw",
@@ -113,7 +113,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.com/s?k=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207&s=price-asc-rank",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "link-amzjp-m-cdro6ljw",
@@ -127,7 +127,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.co.jp/s?k=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207&s=price-asc-rank",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "link-biggo-m-hay972js",
@@ -141,7 +141,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://biggo.com.tw/s/Garmin%20vivoactive%206/?sort=lp",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "link-amzus-m-hay972js",
@@ -155,7 +155,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.com/s?k=Garmin%20vivoactive%206&s=price-asc-rank",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     },
     {
       "id": "link-amzjp-m-hay972js",
@@ -169,7 +169,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.co.jp/s?k=Garmin%20vivoactive%206&s=price-asc-rank",
-      "found_at": "2026-12-04T14:12:09+08:00"
+      "found_at": "2026-12-04T14:26:21+08:00"
     }
   ]
 }
