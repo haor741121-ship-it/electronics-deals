@@ -3,12 +3,16 @@
     "m-cdro6ljw": {
       "name": "文石 BOOX Go Color (Gen II) 7",
       "all_time_low_twd": 8580,
-      "all_time_low_at": "2026-12-04T15:12:51+08:00",
-      "previous_low_twd": null,
+      "all_time_low_at": "2026-12-04T15:46:26+08:00",
+      "previous_low_twd": 8580,
       "last_low_twd": 8580,
       "snapshots": [
         {
           "date": "2026-12-04T15:12",
+          "min_price_twd": 8580
+        },
+        {
+          "date": "2026-12-04T15:46",
           "min_price_twd": 8580
         }
       ]
@@ -16,12 +20,16 @@
     "m-3znpgbkb": {
       "name": "mx keys s",
       "all_time_low_twd": 2000,
-      "all_time_low_at": "2026-12-04T15:12:51+08:00",
-      "previous_low_twd": null,
+      "all_time_low_at": "2026-12-04T15:46:26+08:00",
+      "previous_low_twd": 2000,
       "last_low_twd": 2000,
       "snapshots": [
         {
           "date": "2026-12-04T15:12",
+          "min_price_twd": 2000
+        },
+        {
+          "date": "2026-12-04T15:46",
           "min_price_twd": 2000
         }
       ]
