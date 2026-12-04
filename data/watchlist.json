@@ -1,20 +1,6 @@
 {
   "models": [
     {
-      "id": "sample-4070s",
-      "name": "RTX 4070 Super",
-      "category": "顯示卡 / PC 零件",
-      "target_price_twd": 18000,
-      "condition": "any",
-      "markets": [
-        "tw_ecom",
-        "secondhand",
-        "overseas"
-      ],
-      "enabled": true,
-      "created_at": "2026-12-04T12:55:00+08:00"
-    },
-    {
       "id": "sample-mba-m3",
       "name": "MacBook Air M3",
       "category": "筆電 / 平板",
