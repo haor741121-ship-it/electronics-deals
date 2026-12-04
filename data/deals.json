@@ -1,10 +1,10 @@
 {
-  "last_updated": "2026-12-04T17:23:28+08:00",
+  "last_updated": "2026-12-04T19:04:57+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
     {
-      "id": "ptt-watch-8615931",
+      "id": "ptt-watch-866147",
       "model_id": "m-hay972js",
       "model_name": "XIAOMI 手環 9 PRO",
       "title": "[賣錶] Xiaomi 手環 9 Pro",
@@ -22,11 +22,11 @@
       ],
       "location": "桃園",
       "url": "https://www.ptt.cc/bbs/watch/M.1754756739.A.8F3.html",
-      "found_at": "2026-12-04T17:23:28+08:00",
+      "found_at": "2026-12-04T19:04:57+08:00",
       "is_all_time_low": true
     },
     {
-      "id": "ptt-watch-5116230",
+      "id": "ptt-watch-5925699",
       "model_id": "m-c0385195",
       "model_name": "REDMI WATCH 6 NFC",
       "title": "[賣錶] REDMI Watch 6 NFC（已出售）",
@@ -43,7 +43,7 @@
       ],
       "location": "新北",
       "url": "https://www.ptt.cc/bbs/watch/M.1791894418.A.1E8.html",
-      "found_at": "2026-12-04T17:23:28+08:00",
+      "found_at": "2026-12-04T19:04:57+08:00",
       "is_all_time_low": true
     },
     {
@@ -64,7 +64,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DYAIDD-A900K0992",
-      "found_at": "2026-12-04T17:23:28+08:00"
+      "found_at": "2026-12-04T19:04:57+08:00"
     },
     {
       "id": "pchome-DYAIDD-A900K228U",
@@ -84,49 +84,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DYAIDD-A900K228U",
-      "found_at": "2026-12-04T17:23:28+08:00"
-    },
-    {
-      "id": "pchome-DSBE9M-A900JSP72",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "文石 BOOX Go Color (Gen II) 7 吋彩色電子閱讀器 黑色",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-04T17:23:28+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "pchome-DSBE9M-A900JSP79",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "文石 BOOX Go Color (Gen II) 7 吋彩色電子閱讀器 黑色主機+皮套",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-04T17:23:28+08:00",
-      "is_all_time_low": true
+      "found_at": "2026-12-04T19:04:57+08:00"
     },
     {
       "id": "pchome-DCBR00-A900IR33I",
@@ -146,7 +104,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-04T17:23:28+08:00",
+      "found_at": "2026-12-04T19:04:57+08:00",
       "is_all_time_low": true
     },
     {
@@ -167,7 +125,49 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-04T17:23:28+08:00",
+      "found_at": "2026-12-04T19:04:57+08:00",
+      "is_all_time_low": true
+    },
+    {
+      "id": "pchome-DSBE9M-A900JSP79",
+      "model_id": "m-cdro6ljw",
+      "model_name": "文石 BOOX Go Color (Gen II) 7",
+      "title": "文石 BOOX Go Color (Gen II) 7 吋彩色電子閱讀器 黑色主機+皮套",
+      "price_twd": 8580,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": [
+        "大型直營",
+        "7天鑑賞期"
+      ],
+      "location": null,
+      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
+      "found_at": "2026-12-04T19:04:57+08:00",
+      "is_all_time_low": true
+    },
+    {
+      "id": "pchome-DSBE9M-A900JSP72",
+      "model_id": "m-cdro6ljw",
+      "model_name": "文石 BOOX Go Color (Gen II) 7",
+      "title": "文石 BOOX Go Color (Gen II) 7 吋彩色電子閱讀器 黑色",
+      "price_twd": 8580,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": [
+        "大型直營",
+        "7天鑑賞期"
+      ],
+      "location": null,
+      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
+      "found_at": "2026-12-04T19:04:57+08:00",
       "is_all_time_low": true
     },
     {
@@ -188,7 +188,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-04T17:23:28+08:00"
+      "found_at": "2026-12-04T19:04:57+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP74",
@@ -208,7 +208,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-04T17:23:28+08:00"
+      "found_at": "2026-12-04T19:04:57+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-cdro6ljw",
@@ -227,7 +227,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/",
-      "found_at": "2026-12-04T17:23:28+08:00"
+      "found_at": "2026-12-04T19:04:57+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
@@ -246,7 +246,45 @@
       ],
       "location": null,
       "url": "https://shopee.tw/",
-      "found_at": "2026-12-04T17:23:28+08:00"
+      "found_at": "2026-12-04T19:04:57+08:00"
+    },
+    {
+      "id": "link-plat-6f3koc-m-cdro6ljw",
+      "model_id": "m-cdro6ljw",
+      "model_name": "文石 BOOX Go Color (Gen II) 7",
+      "title": "文石 BOOX Go Color (Gen II) 7 — MOMO 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "MOMO",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://www.momoshop.com.tw/",
+      "found_at": "2026-12-04T19:04:57+08:00"
+    },
+    {
+      "id": "link-plat-zrgeoo-m-cdro6ljw",
+      "model_id": "m-cdro6ljw",
+      "model_name": "文石 BOOX Go Color (Gen II) 7",
+      "title": "文石 BOOX Go Color (Gen II) 7 — 淘寶 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "淘寶",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://world.taobao.com/",
+      "found_at": "2026-12-04T19:04:57+08:00"
     }
   ]
 }
