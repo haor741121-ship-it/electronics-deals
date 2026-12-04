@@ -1,14 +1,17 @@
 const STORAGE_GH_KEY = 'edeals_gh_config_v1';
 const STORAGE_LOCAL_WL_KEY = 'edeals_local_watchlist_v1';
+const STORAGE_LOCAL_PLAT_KEY = 'edeals_local_platforms_v1';
 
 const state = {
   models: [],
   deals: [],
+  platforms: [],
   history: {},
   lastUpdated: null,
   selectedModelId: 'all',
   ghConfig: loadGhConfig(),
   watchlistSha: null,
+  platformsSha: null,
 };
 
 const MARKET_LABELS = {
@@ -91,15 +94,17 @@ function normalizeSearchQuery(str) {
 
 function buildQuickSearchLinks(modelName) {
   const q = encodeURIComponent(normalizeSearchQuery(modelName));
-  return [
-    { label: 'BigGo', url: `https://biggo.com.tw/s/${q}/?sort=lp` },
+  const base = [
     { label: 'PChome', url: `https://24h.pchome.com.tw/search/?q=${q}` },
-    { label: 'momo', url: `https://www.momoshop.com.tw/search/searchShop.jsp?keyword=${q}` },
-    { label: '蝦皮', url: `https://shopee.tw/search?keyword=${q}&order=asc&sortBy=price` },
     { label: 'PTT', url: `https://www.ptt.cc/bbs/HardwareSale/search?q=${q}` },
-    { label: 'Amazon US', url: `https://www.amazon.com/s?k=${q}&s=price-asc-rank` },
-    { label: '日亞', url: `https://www.amazon.co.jp/s?k=${q}&s=price-asc-rank` },
   ];
+  const dynamic = state.platforms
+    .filter((p) => p.enabled !== false && p.url_template)
+    .map((p) => ({
+      label: p.name.replace('全網比價', '').replace(' 購物網', '').replace(' Carousell', '').trim(),
+      url: p.url_template.includes('{q}') ? p.url_template.replace(/\{q\}/g, q) : p.url_template,
+    }));
+  return [...base, ...dynamic];
 }
 
 function b64EncodeUtf8(str) {
@@ -115,36 +120,73 @@ function b64DecodeUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 
-async function fetchWatchlistFromGitHub() {
+async function fetchFileFromGitHub(filePath) {
   const { owner, repo, token } = state.ghConfig;
-  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/watchlist.json?t=${Date.now()}`, {
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?t=${Date.now()}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
   });
-  if (!res.ok) throw new Error('讀取 GitHub watchlist 失敗');
+  if (!res.ok) throw new Error(`讀取 GitHub ${filePath} 失敗`);
   const data = await res.json();
-  state.watchlistSha = data.sha;
-  return JSON.parse(b64DecodeUtf8(data.content));
+  return { sha: data.sha, json: JSON.parse(b64DecodeUtf8(data.content)) };
 }
 
-async function saveWatchlistToGitHub(models, commitMsg) {
+async function saveFileToGitHub(filePath, obj, sha, commitMsg) {
   const { owner, repo, token } = state.ghConfig;
-  if (!state.watchlistSha) await fetchWatchlistFromGitHub();
-  const content = JSON.stringify({ models }, null, 2) + '\n';
-  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/watchlist.json`, {
+  const content = JSON.stringify(obj, null, 2) + '\n';
+  const body = { message: commitMsg, content: b64EncodeUtf8(content) };
+  if (sha) body.sha = sha;
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
     method: 'PUT',
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ message: commitMsg, content: b64EncodeUtf8(content), sha: state.watchlistSha }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.message || `GitHub 寫入失敗 (${res.status})`);
   }
   const result = await res.json();
-  state.watchlistSha = result.content.sha;
+  return result.content.sha;
+}
+
+async function fetchWatchlistFromGitHub() {
+  const { sha, json } = await fetchFileFromGitHub('data/watchlist.json');
+  state.watchlistSha = sha;
+  return json;
+}
+
+async function saveWatchlistToGitHub(models, commitMsg) {
+  if (!state.watchlistSha) await fetchWatchlistFromGitHub();
+  state.watchlistSha = await saveFileToGitHub('data/watchlist.json', { models }, state.watchlistSha, commitMsg);
+}
+
+async function fetchPlatformsFromGitHub() {
+  const { sha, json } = await fetchFileFromGitHub('data/platforms.json');
+  state.platformsSha = sha;
+  return json;
+}
+
+async function persistPlatforms(newPlatforms, commitMsg) {
+  state.platforms = newPlatforms;
+  if (isGhSynced()) {
+    try {
+      if (!state.platformsSha) {
+        try { await fetchPlatformsFromGitHub(); } catch {}
+      }
+      state.platformsSha = await saveFileToGitHub('data/platforms.json', { platforms: newPlatforms }, state.platformsSha, commitMsg);
+      showToast('✅ 電商清單已同步到 GitHub！點「立即雲端更新」即可套用');
+    } catch (e) {
+      showToast('GitHub 同步失敗：' + e.message);
+    }
+  } else {
+    localStorage.setItem(STORAGE_LOCAL_PLAT_KEY, JSON.stringify(newPlatforms));
+    showToast('已更新本機電商清單（設定 Token 可同步雲端）');
+  }
+  renderPlatformsList();
+  renderWatchlist();
 }
 
 async function triggerCloudRefresh() {
@@ -203,6 +245,23 @@ async function loadData() {
     state.deals = Array.isArray(dealsData.deals) ? dealsData.deals : [];
     state.lastUpdated = dealsData.last_updated || null;
   } catch {}
+
+  try {
+    if (isGhSynced()) {
+      const pData = await fetchPlatformsFromGitHub();
+      state.platforms = Array.isArray(pData.platforms) ? pData.platforms : [];
+    } else {
+      const pRes = await fetch(`./data/platforms.json${bust}`);
+      if (pRes.ok) {
+        const pData = await pRes.json();
+        const localPlat = localStorage.getItem(STORAGE_LOCAL_PLAT_KEY);
+        state.platforms = localPlat ? JSON.parse(localPlat) : (pData.platforms || []);
+      }
+    }
+  } catch {
+    const localPlat = localStorage.getItem(STORAGE_LOCAL_PLAT_KEY);
+    if (localPlat) state.platforms = JSON.parse(localPlat);
+  }
 
   try {
     const histRes = await fetch(`./data/history.json${bust}`);
@@ -545,6 +604,81 @@ document.querySelector('#editModal .modal-backdrop').addEventListener('click', (
 document.getElementById('btnGhSettings').addEventListener('click', openGhModal);
 document.getElementById('closeGhModal').addEventListener('click', () => document.getElementById('ghModal').classList.add('hidden'));
 document.querySelector('#ghModal .modal-backdrop').addEventListener('click', () => document.getElementById('ghModal').classList.add('hidden'));
+
+function renderPlatformsList() {
+  const listEl = document.getElementById('platformsList');
+  if (!listEl) return;
+  if (state.platforms.length === 0) {
+    listEl.innerHTML = `<div class="empty-state" style="padding:18px;">尚未設定任何電商平台</div>`;
+    return;
+  }
+  listEl.innerHTML = state.platforms.map((p) => {
+    const mLabel = MARKET_LABELS[p.market]?.text || p.market;
+    const tLabel = p.trust_level === 'high' ? '🟢 高保障' : '🟡 一般';
+    return `
+      <div class="plat-row ${p.enabled === false ? 'disabled' : ''}">
+        <div class="plat-info">
+          <div class="plat-name">${escapeHtml(p.name)} <span class="tag tag-cond">${mLabel}</span> <span class="tag tag-cond">${tLabel}</span></div>
+          <div class="plat-url" title="${escapeHtml(p.url_template)}">${escapeHtml(p.url_template)}</div>
+        </div>
+        <div class="plat-actions">
+          <button class="btn btn-sm btn-ghost" data-toggle-plat="${escapeHtml(p.id)}">${p.enabled !== false ? '停用' : '啟用'}</button>
+          <button class="btn btn-sm btn-danger-ghost" data-del-plat="${escapeHtml(p.id)}">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('[data-toggle-plat]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.togglePlat;
+      const updated = state.platforms.map((p) => (p.id === id ? { ...p, enabled: p.enabled === false } : p));
+      await persistPlatforms(updated, `Toggle platform: ${id}`);
+    });
+  });
+
+  listEl.querySelectorAll('[data-del-plat]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.delPlat;
+      const target = state.platforms.find((p) => p.id === id);
+      if (!confirm(`確定要刪除電商「${target?.name || id}」嗎？`)) return;
+      const updated = state.platforms.filter((p) => p.id !== id);
+      await persistPlatforms(updated, `Remove platform: ${target?.name || id}`);
+    });
+  });
+}
+
+document.getElementById('btnPlatforms').addEventListener('click', () => {
+  renderPlatformsList();
+  document.getElementById('platformsModal').classList.remove('hidden');
+});
+document.getElementById('closePlatformsModal').addEventListener('click', () => document.getElementById('platformsModal').classList.add('hidden'));
+document.querySelector('#platformsModal .modal-backdrop').addEventListener('click', () => document.getElementById('platformsModal').classList.add('hidden'));
+
+document.getElementById('addPlatformForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('platName').value.trim();
+  const url = document.getElementById('platUrl').value.trim();
+  const market = document.getElementById('platMarket').value;
+  const trust = document.getElementById('platTrust').value;
+  if (!name || !url) return;
+
+  const newPlat = {
+    id: 'plat-' + Math.random().toString(36).slice(2, 8),
+    name,
+    market,
+    condition: market === 'secondhand' ? 'used' : 'new',
+    trust_level: trust,
+    trust_badges: trust === 'high' ? ['高保障直營'] : ['自訂平台'],
+    url_template: url,
+    currency_note: '自訂平台比價',
+    enabled: true,
+  };
+
+  document.getElementById('platName').value = '';
+  document.getElementById('platUrl').value = '';
+  await persistPlatforms([...state.platforms, newPlat], `Add platform: ${name}`);
+});
 
 document.getElementById('btnSafeGuide').addEventListener('click', () => document.getElementById('safeModal').classList.remove('hidden'));
 document.getElementById('closeSafeModal').addEventListener('click', () => document.getElementById('safeModal').classList.add('hidden'));

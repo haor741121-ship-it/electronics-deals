@@ -1,0 +1,125 @@
+{
+  "platforms": [
+    {
+      "id": "plat-momo",
+      "name": "momo 購物網",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": ["大型直營", "7天鑑賞期"],
+      "url_template": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword={q}&searchType=2",
+      "currency_note": "大型直營比價",
+      "enabled": true
+    },
+    {
+      "id": "plat-books",
+      "name": "博客來",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": ["大型直營", "7天鑑賞期"],
+      "url_template": "https://search.books.com.tw/search/query/key/{q}/sort/5",
+      "currency_note": "價格由低到高",
+      "enabled": true
+    },
+    {
+      "id": "plat-yahoo",
+      "name": "Yahoo 購物中心",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": ["大型直營", "7天鑑賞期"],
+      "url_template": "https://tw.buy.yahoo.com/search/product?p={q}&sort=price_asc",
+      "currency_note": "價格由低到高",
+      "enabled": true
+    },
+    {
+      "id": "plat-rakuten",
+      "name": "樂天市場",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": ["台灣商城", "點數回饋"],
+      "url_template": "https://www.rakuten.com.tw/search/{q}/?s=2",
+      "currency_note": "價格由低到高",
+      "enabled": true
+    },
+    {
+      "id": "plat-coolpc",
+      "name": "原價屋",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": ["3C 專賣直營", "原廠保固"],
+      "url_template": "https://www.google.com/search?q=site:coolpc.com.tw+{q}",
+      "currency_note": "原價屋站內搜尋",
+      "enabled": true
+    },
+    {
+      "id": "plat-biggo",
+      "name": "BigGo 全網比價",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": ["全網比價"],
+      "url_template": "https://biggo.com.tw/s/{q}/?sort=lp",
+      "currency_note": "即時比價直連",
+      "enabled": true
+    },
+    {
+      "id": "plat-shopee",
+      "name": "蝦皮購物",
+      "market": "tw_ecom",
+      "condition": "any",
+      "trust_level": "medium",
+      "trust_badges": ["多元賣家"],
+      "url_template": "https://shopee.tw/search?keyword={q}&order=asc&sortBy=price",
+      "currency_note": "價格由低到高",
+      "enabled": true
+    },
+    {
+      "id": "plat-ruten",
+      "name": "露天拍賣",
+      "market": "secondhand",
+      "condition": "used",
+      "trust_level": "medium",
+      "trust_badges": ["拍賣／二手"],
+      "url_template": "https://www.ruten.com.tw/find/?q={q}&sort=prc%2Fac",
+      "currency_note": "價格由低到高",
+      "enabled": true
+    },
+    {
+      "id": "plat-carousell",
+      "name": "旋轉拍賣 Carousell",
+      "market": "secondhand",
+      "condition": "used",
+      "trust_level": "medium",
+      "trust_badges": ["個人二手", "建議面交"],
+      "url_template": "https://tw.carousell.com/search/{q}?sort_by=2",
+      "currency_note": "價格由低到高",
+      "enabled": true
+    },
+    {
+      "id": "plat-amzus",
+      "name": "Amazon US",
+      "market": "overseas",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": ["留意跨國保固"],
+      "url_template": "https://www.amazon.com/s?k={q}&s=price-asc-rank",
+      "currency_note": "USD（含運稅約加 10~15%）",
+      "enabled": true
+    },
+    {
+      "id": "plat-amzjp",
+      "name": "Amazon JP",
+      "market": "overseas",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": ["留意跨國保固"],
+      "url_template": "https://www.amazon.co.jp/s?k={q}&s=price-asc-rank",
+      "currency_note": "JPY（含運稅約加 10~15%）",
+      "enabled": true
+    }
+  ]
+}

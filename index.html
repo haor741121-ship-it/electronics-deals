@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>便宜電子產品追蹤看板</title>
-  <link rel="stylesheet" href="./style.css?v=2" />
+  <link rel="stylesheet" href="./style.css?v=3" />
 </head>
 <body>
   <header class="topbar">
@@ -21,6 +21,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button id="btnPlatforms" class="btn btn-ghost">🛒 電商清單</button>
         <button id="btnSafeGuide" class="btn btn-ghost">🛡️ 避雷清單</button>
         <button id="btnGhSettings" class="btn btn-ghost">⚙️ GitHub 同步</button>
         <button id="btnCloudRefresh" class="btn btn-primary">🔄 立即雲端更新</button>
@@ -241,6 +242,53 @@
     </div>
   </div>
 
+  <!-- Custom Platforms Modal -->
+  <div id="platformsModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>🛒 自訂電商清單設定</h3>
+        <button id="closePlatformsModal" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">可自由開關、刪除或新增想逛的電商網站。內建會自動抓價的 <strong>PChome 24h</strong> 與 <strong>PTT 二手板</strong> 會常駐運作。</p>
+        <form id="addPlatformForm" class="add-form" style="margin-bottom:12px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="platName">電商 / 平台名稱 *</label>
+              <input id="platName" type="text" autocomplete="off" placeholder="例如：欣亞數位、eBay" required />
+            </div>
+            <div class="form-group">
+              <label for="platMarket">市場分類</label>
+              <select id="platMarket">
+                <option value="tw_ecom">🇹🇼 台灣電商</option>
+                <option value="secondhand">♻️ 二手 / 福利</option>
+                <option value="overseas">🌏 海外電商</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="platUrl">搜尋網址模板（用 <code>{q}</code> 代表型號關鍵字）*</label>
+            <input id="platUrl" type="text" autocomplete="off" placeholder="例如：https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="platTrust">保障等級</label>
+              <select id="platTrust">
+                <option value="high">🟢 高保障直營</option>
+                <option value="medium" selected>🟡 一般商城 / 二手</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn btn-accent btn-full">➕ 新增電商</button>
+            </div>
+          </div>
+        </form>
+        <div id="platformsList" class="platforms-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Buyer Safety Checklist Modal -->
   <div id="safeModal" class="modal hidden">
     <div class="modal-backdrop"></div>
@@ -260,6 +308,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=2"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

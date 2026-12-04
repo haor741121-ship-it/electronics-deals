@@ -178,6 +178,17 @@ body {
 .modal.hidden { display: none; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.65); }
 .modal-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 480px; width: 100%; padding: 18px; z-index: 1; max-height: 90vh; overflow-y: auto; }
+.modal-wide { max-width: 580px; }
+.platforms-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+.plat-row {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.plat-row.disabled { opacity: 0.5; }
+.plat-info { min-width: 0; }
+.plat-name { font-size: 0.9rem; font-weight: 600; }
+.plat-url { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+.plat-actions { display: flex; gap: 5px; flex-shrink: 0; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .modal-desc { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px; }
 .modal-tip { font-size: 0.78rem; color: #93c5fd; margin: 10px 0 14px; }

@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WATCHLIST_PATH = ROOT / "data" / "watchlist.json"
 DEALS_PATH = ROOT / "data" / "deals.json"
 HISTORY_PATH = ROOT / "data" / "history.json"
+PLATFORMS_PATH = ROOT / "data" / "platforms.json"
 
 TW_TZ = timezone(timedelta(hours=8))
 NOW_ISO = datetime.now(TW_TZ).isoformat(timespec="seconds")
@@ -243,80 +244,54 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
     return deals
 
 
-def build_direct_lowprice_cards(model: dict) -> list[dict]:
+def load_platforms() -> list[dict]:
+    if PLATFORMS_PATH.exists():
+        try:
+            data = json.loads(PLATFORMS_PATH.read_text(encoding="utf-8"))
+            return data.get("platforms") or []
+        except Exception as e:
+            print(f"[WARN] Failed to load platforms.json: {e}")
+    return []
+
+
+def build_direct_lowprice_cards(model: dict, platforms: list[dict]) -> list[dict]:
     cards = []
     q = urllib.parse.quote(normalize_query(model["name"]))
     markets = model.get("markets") or ["tw_ecom", "secondhand", "overseas"]
+    model_cond = model.get("condition", "any")
 
-    if "tw_ecom" in markets:
-        cards.append({
-            "id": f"link-momo-{model['id']}",
-            "model_id": model["id"],
-            "model_name": model["name"],
-            "title": f"{model['name']} — momo 購物網（台灣直營低價）",
-            "price_twd": None,
-            "original_price": None,
-            "currency_note": "大型直營比價",
-            "platform": "momo 購物網",
-            "market": "tw_ecom",
-            "condition": "new",
-            "trust_level": "high",
-            "trust_badges": ["大型直營", "7天鑑賞期"],
-            "location": None,
-            "url": f"https://www.momoshop.com.tw/search/searchShop.jsp?keyword={q}&searchType=2",
-            "found_at": NOW_ISO,
-        })
-        cards.append({
-            "id": f"link-biggo-{model['id']}",
-            "model_id": model["id"],
-            "model_name": model["name"],
-            "title": f"{model['name']} — BigGo 全網低價即時比價（momo / 蝦皮 / PChome）",
-            "price_twd": None,
-            "original_price": None,
-            "currency_note": "即時比價直連",
-            "platform": "BigGo 全網比價",
-            "market": "tw_ecom",
-            "condition": "new",
-            "trust_level": "medium",
-            "trust_badges": ["全網比價"],
-            "location": None,
-            "url": f"https://biggo.com.tw/s/{q}/?sort=lp",
-            "found_at": NOW_ISO,
-        })
+    for plat in platforms:
+        if plat.get("enabled") is False:
+            continue
+        p_market = plat.get("market", "tw_ecom")
+        if p_market not in markets:
+            continue
+        p_cond = plat.get("condition", "new")
+        if model_cond == "new" and p_cond == "used":
+            continue
+        if model_cond == "used" and p_cond == "new" and p_market != "secondhand":
+            continue
 
-    if "overseas" in markets:
+        tpl = plat.get("url_template", "")
+        if not tpl:
+            continue
+        url = tpl.replace("{q}", q) if "{q}" in tpl else tpl
+
         cards.append({
-            "id": f"link-amzus-{model['id']}",
+            "id": f"link-{plat.get('id', 'custom')}-{model['id']}",
             "model_id": model["id"],
             "model_name": model["name"],
-            "title": f"{model['name']} — Amazon US 價格由低到高",
+            "title": f"{model['name']} — {plat.get('name', '自訂電商')} 低價搜尋",
             "price_twd": None,
             "original_price": None,
-            "currency_note": "USD（含運稅約加 10~15%）",
-            "platform": "Amazon US",
-            "market": "overseas",
-            "condition": "new",
-            "trust_level": "medium",
-            "trust_badges": ["留意跨國保固"],
+            "currency_note": plat.get("currency_note") or "低價直連",
+            "platform": plat.get("name", "自訂電商"),
+            "market": p_market,
+            "condition": "used" if p_cond == "used" else "new",
+            "trust_level": plat.get("trust_level", "medium"),
+            "trust_badges": plat.get("trust_badges") or [],
             "location": None,
-            "url": f"https://www.amazon.com/s?k={q}&s=price-asc-rank",
-            "found_at": NOW_ISO,
-        })
-        cards.append({
-            "id": f"link-amzjp-{model['id']}",
-            "model_id": model["id"],
-            "model_name": model["name"],
-            "title": f"{model['name']} — Amazon JP 日亞價格由低到高",
-            "price_twd": None,
-            "original_price": None,
-            "currency_note": "JPY（含運稅約加 10~15%）",
-            "platform": "Amazon JP",
-            "market": "overseas",
-            "condition": "new",
-            "trust_level": "medium",
-            "trust_badges": ["留意跨國保固"],
-            "location": None,
-            "url": f"https://www.amazon.co.jp/s?k={q}&s=price-asc-rank",
+            "url": url,
             "found_at": NOW_ISO,
         })
     return cards
@@ -468,6 +443,7 @@ def main():
 
     wl = json.loads(WATCHLIST_PATH.read_text(encoding="utf-8"))
     models = wl.get("models") or []
+    platforms = load_platforms()
     all_deals = []
 
     for m in models:
@@ -478,7 +454,7 @@ def main():
             all_deals.extend(fetch_pchome(m))
         if "secondhand" in markets:
             all_deals.extend(fetch_ptt_secondhand(m))
-        all_deals.extend(build_direct_lowprice_cards(m))
+        all_deals.extend(build_direct_lowprice_cards(m, platforms))
 
     # Deduplicate by URL
     seen = set()
