@@ -1,8 +1,92 @@
 {
-  "last_updated": "2026-12-04T14:29:11+08:00",
+  "last_updated": "2026-12-04T14:37:07+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
+    {
+      "id": "pchome-DCBE2G-A900GH9KJ",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "MX Keys S 無線智能鍵盤 珍珠白",
+      "price_twd": 2990,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/prod/DCBE2G-A900GH9KJ",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "pchome-DCBE2G-A900GH6OL",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "MX Keys S 無線智能鍵盤 石墨灰",
+      "price_twd": 2990,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/prod/DCBE2G-A900GH6OL",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "pchome-DSAR0V-A900GFBIU",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "MX KEYS S 無線智能鍵盤 - 珍珠白",
+      "price_twd": 2990,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/prod/DSAR0V-A900GFBIU",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "pchome-DSAR0V-A900GEH7M",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "MX KEYS S 無線智能鍵盤 - 石墨灰",
+      "price_twd": 2990,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/prod/DSAR0V-A900GEH7M",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "pchome-DSBE1W-A900HQ8M9",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "Logitech 羅技 MX KEYS S 無線智能鍵盤 石墨灰 先進無線炫光鍵盤",
+      "price_twd": 3690,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/prod/DSBE1W-A900HQ8M9",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "pchome-DSAR0X-1900HB8A7",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "MX KEYS S 無線智能鍵盤 - 珍珠白+MX 手托",
+      "price_twd": 3690,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/prod/DSAR0X-1900HB8A7",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
     {
       "id": "pchome-DSBE9M-A900JSP72",
       "model_id": "m-cdro6ljw",
@@ -15,7 +99,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP79",
@@ -29,7 +113,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "pchome-DCBR00-A900IR33I",
@@ -43,7 +127,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "pchome-DCBR00-A900IRFRX",
@@ -57,7 +141,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP7Z",
@@ -71,7 +155,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP74",
@@ -85,7 +169,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "link-biggo-m-cdro6ljw",
@@ -99,7 +183,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://biggo.com.tw/s/%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207/?sort=lp",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "link-amzus-m-cdro6ljw",
@@ -113,7 +197,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.com/s?k=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207&s=price-asc-rank",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "link-amzjp-m-cdro6ljw",
@@ -127,7 +211,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.co.jp/s?k=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207&s=price-asc-rank",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "link-biggo-m-hay972js",
@@ -141,7 +225,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://biggo.com.tw/s/Garmin%20vivoactive%206/?sort=lp",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "link-amzus-m-hay972js",
@@ -155,7 +239,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.com/s?k=Garmin%20vivoactive%206&s=price-asc-rank",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
     },
     {
       "id": "link-amzjp-m-hay972js",
@@ -169,7 +253,105 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.co.jp/s?k=Garmin%20vivoactive%206&s=price-asc-rank",
-      "found_at": "2026-12-04T14:29:11+08:00"
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "ptt-HardwareSale-8851887",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "[賣/全國/皆可] 羅技MX Keys S 鍵盤 黑",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "PTT 賣文（點擊看詳情）",
+      "platform": "PTT HardwareSale",
+      "market": "secondhand",
+      "condition": "used",
+      "url": "https://www.ptt.cc/bbs/HardwareSale/M.1772874221.A.9C7.html",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "ptt-HardwareSale-4011336",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "[賣/雙北/面交] 羅技 MX KEYS S鍵盤",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "PTT 賣文（點擊看詳情）",
+      "platform": "PTT HardwareSale",
+      "market": "secondhand",
+      "condition": "used",
+      "url": "https://www.ptt.cc/bbs/HardwareSale/M.1763991248.A.400.html",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "ptt-HardwareSale-6694233",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "[賣/新竹/皆可] 羅技MX keys S鍵盤（白色）",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "PTT 賣文（點擊看詳情）",
+      "platform": "PTT HardwareSale",
+      "market": "secondhand",
+      "condition": "used",
+      "url": "https://www.ptt.cc/bbs/HardwareSale/M.1729419872.A.AAE.html",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "ptt-HardwareSale-9231798",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "[賣/台北/面交]  i5 10400F/故障羅技MX KEYS S",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "PTT 賣文（點擊看詳情）",
+      "platform": "PTT HardwareSale",
+      "market": "secondhand",
+      "condition": "used",
+      "url": "https://www.ptt.cc/bbs/HardwareSale/M.1718323145.A.84C.html",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "link-biggo-m-3znpgbkb",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "mx keys s — BigGo 全網低價即時比價（momo / 蝦皮 / PChome）",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "即時比價直連",
+      "platform": "BigGo 全網比價",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://biggo.com.tw/s/mx%20keys%20s/?sort=lp",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "link-amzus-m-3znpgbkb",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "mx keys s — Amazon US 價格由低到高",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "USD（未含運稅）",
+      "platform": "Amazon US",
+      "market": "overseas",
+      "condition": "new",
+      "url": "https://www.amazon.com/s?k=mx%20keys%20s&s=price-asc-rank",
+      "found_at": "2026-12-04T14:37:07+08:00"
+    },
+    {
+      "id": "link-amzjp-m-3znpgbkb",
+      "model_id": "m-3znpgbkb",
+      "model_name": "mx keys s",
+      "title": "mx keys s — Amazon JP 日亞價格由低到高",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "JPY（未含運稅）",
+      "platform": "Amazon JP",
+      "market": "overseas",
+      "condition": "new",
+      "url": "https://www.amazon.co.jp/s?k=mx%20keys%20s&s=price-asc-rank",
+      "found_at": "2026-12-04T14:37:07+08:00"
     }
   ]
 }
