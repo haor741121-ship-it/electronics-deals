@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>便宜電子產品追蹤看板</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>便宜電子產品追蹤看板</h1>
+          <div class="subtitle">
+            <span id="lastUpdated">載入中...</span>
+            <span class="dot">•</span>
+            <span class="schedule-pill">☁️ 每日 08:00 / 20:00 雲端自動更新</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnGhSettings" class="btn btn-ghost">⚙️ GitHub 同步設定</button>
+        <button id="btnCloudRefresh" class="btn btn-primary">🔄 立即雲端更新</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs">
+    <button class="tab-btn active" data-tab="deals">🔥 便宜物件 <span id="tabDealsCount" class="badge">0</span></button>
+    <button class="tab-btn" data-tab="watchlist">📋 管理型號 <span id="tabModelsCount" class="badge">0</span></button>
+  </nav>
+
+  <main class="container">
+    <aside id="watchlistSection" class="panel watchlist-panel">
+      <div class="panel-header">
+        <h2>📋 追蹤型號清單</h2>
+        <span id="syncStatus" class="hint">本機預覽模式</span>
+      </div>
+
+      <form id="addModelForm" class="add-form">
+        <div class="form-group">
+          <label for="modelName">型號 / 關鍵字 *</label>
+          <input id="modelName" type="text" placeholder="例如：Sony WH-1000XM5、RTX 4070 Super" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="targetPrice">目標預算 (NT$)</label>
+            <input id="targetPrice" type="number" min="0" step="100" placeholder="選填，如 7500" />
+          </div>
+          <div class="form-group">
+            <label for="modelCategory">分類</label>
+            <select id="modelCategory">
+              <option value="耳機 / 音訊">耳機 / 音訊</option>
+              <option value="筆電 / 平板">筆電 / 平板</option>
+              <option value="顯示卡 / PC 零件">顯示卡 / PC 零件</option>
+              <option value="手機 / 穿戴">手機 / 穿戴</option>
+              <option value="相機 / 攝影">相機 / 攝影</option>
+              <option value="遊戲機 / 周邊">遊戲機 / 周邊</option>
+              <option value="其他電子產品" selected>其他電子產品</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>新舊偏好</label>
+          <div class="radio-row">
+            <label class="chip-check"><input type="radio" name="condition" value="any" checked /><span>不限</span></label>
+            <label class="chip-check"><input type="radio" name="condition" value="new" /><span>僅全新</span></label>
+            <label class="chip-check"><input type="radio" name="condition" value="used" /><span>二手 / 福利</span></label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>搜尋市場</label>
+          <div class="checkbox-row">
+            <label class="chip-check"><input type="checkbox" name="markets" value="tw_ecom" checked /><span>🇹🇼 台灣電商</span></label>
+            <label class="chip-check"><input type="checkbox" name="markets" value="secondhand" checked /><span>♻️ 二手福利</span></label>
+            <label class="chip-check"><input type="checkbox" name="markets" value="overseas" checked /><span>🌏 海外電商</span></label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-full">➕ 加入追蹤清單</button>
+      </form>
+
+      <div id="watchlistContainer" class="watchlist-list"></div>
+    </aside>
+
+    <section id="dealsSection" class="panel deals-panel active-mobile">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">追蹤中型號</div>
+          <div id="kpiModels" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">找到低價物件</div>
+          <div id="kpiDeals" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card kpi-highlight">
+          <div class="kpi-label">低於目標預算</div>
+          <div id="kpiUnderBudget" class="kpi-value">0</div>
+        </div>
+      </div>
+
+      <div id="modelFilterPills" class="pill-bar"></div>
+
+      <div class="controls-bar">
+        <input id="searchInput" type="search" class="search-input" placeholder="搜尋標題、平台..." />
+        <select id="marketFilter" class="control-select">
+          <option value="all">全部市場</option>
+          <option value="tw_ecom">🇹🇼 台灣電商</option>
+          <option value="secondhand">♻️ 二手 / 福利</option>
+          <option value="overseas">🌏 海外電商</option>
+        </select>
+        <select id="conditionFilter" class="control-select">
+          <option value="all">新舊不限</option>
+          <option value="new">全新</option>
+          <option value="used">二手 / 福利品</option>
+        </select>
+        <select id="sortSelect" class="control-select">
+          <option value="price_asc">價格：低 → 高</option>
+          <option value="price_desc">價格：高 → 低</option>
+          <option value="under_budget">最划算（低於目標價）</option>
+          <option value="newest">最新找到</option>
+        </select>
+        <label class="toggle-budget">
+          <input id="onlyUnderBudget" type="checkbox" />
+          <span>只看低於預算</span>
+        </label>
+      </div>
+
+      <div id="dealsGrid" class="deals-grid"></div>
+    </section>
+  </main>
+
+  <!-- GitHub Sync Settings Modal -->
+  <div id="ghModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ GitHub 雲端同步設定</h3>
+        <button id="closeGhModal" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">設定後，你在手機或公司電腦網頁上「新增／刪除型號」與「立即雲端更新」都會自動同步到 GitHub（Token 只存在你目前瀏覽器，不會上傳）。</p>
+        <div class="form-group">
+          <label for="ghOwner">GitHub 帳號 (Owner)</label>
+          <input id="ghOwner" type="text" placeholder="例如：your-username" />
+        </div>
+        <div class="form-group">
+          <label for="ghRepo">專案名稱 (Repo)</label>
+          <input id="ghRepo" type="text" placeholder="例如：electronics-deals" />
+        </div>
+        <div class="form-group">
+          <label for="ghToken">Fine-grained Personal Access Token</label>
+          <input id="ghToken" type="password" placeholder="github_pat_..." />
+        </div>
+        <p class="modal-tip">💡 Token 只需勾選此 Repo 的 <strong>Contents (Read and write)</strong> 與 <strong>Actions (Read and write)</strong> 權限即可。</p>
+        <div class="modal-actions">
+          <button id="btnClearGh" class="btn btn-danger-ghost">清除設定</button>
+          <button id="btnSaveGh" class="btn btn-primary">儲存並連線</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

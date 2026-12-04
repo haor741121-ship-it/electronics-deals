@@ -1,0 +1,49 @@
+{
+  "last_updated": "2026-12-04T12:55:00+08:00",
+  "update_source": "init",
+  "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
+  "deals": [
+    {
+      "id": "init-xm5-pchome",
+      "model_id": "sample-xm5",
+      "model_name": "Sony WH-1000XM5",
+      "title": "Sony WH-1000XM5 無線降噪耳罩式耳機（台灣公司貨促銷參考）",
+      "price_twd": 7350,
+      "original_price": 8900,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "url": "https://24h.pchome.com.tw/search/?q=Sony+WH-1000XM5",
+      "found_at": "2026-12-04T12:55:00+08:00"
+    },
+    {
+      "id": "init-4070s-ptt",
+      "model_id": "sample-4070s",
+      "model_name": "RTX 4070 Super",
+      "title": "RTX 4070 Super 二手保固內（PTT HardwareSale 交易行情）",
+      "price_twd": 17200,
+      "original_price": 21990,
+      "currency_note": "二手參考行情",
+      "platform": "PTT HardwareSale",
+      "market": "secondhand",
+      "condition": "used",
+      "url": "https://www.ptt.cc/bbs/HardwareSale/search?q=4070+Super",
+      "found_at": "2026-12-04T12:55:00+08:00"
+    },
+    {
+      "id": "init-mba-m3-amazon",
+      "model_id": "sample-mba-m3",
+      "model_name": "MacBook Air M3",
+      "title": "Apple MacBook Air 13\" M3（Amazon US 清倉特價參考）",
+      "price_twd": 25600,
+      "original_price": 35000,
+      "currency_note": "約 US$799（未含運稅）",
+      "platform": "Amazon US",
+      "market": "overseas",
+      "condition": "new",
+      "url": "https://www.amazon.com/s?k=MacBook+Air+M3&s=price-asc-rank",
+      "found_at": "2026-12-04T12:55:00+08:00"
+    }
+  ]
+}
