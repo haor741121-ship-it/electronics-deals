@@ -33,6 +33,23 @@
       "min_price_twd": null,
       "exclude_keywords": [],
       "updated_at": "2026-12-04T07:57:58.504Z"
+    },
+    {
+      "id": "m-c0385195",
+      "name": "REDMI WATCH 6 NFC",
+      "category": "手機 / 穿戴",
+      "target_price_twd": 2800,
+      "min_price_twd": null,
+      "official_price_twd": null,
+      "exclude_keywords": [],
+      "condition": "any",
+      "markets": [
+        "tw_ecom",
+        "secondhand",
+        "overseas"
+      ],
+      "enabled": true,
+      "created_at": "2026-12-04T09:20:14.506Z"
     }
   ]
 }
