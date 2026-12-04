@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=8" />
+  <link rel="stylesheet" href="./style.css?v=9" />
 </head>
 <body>
   <header class="topbar">
@@ -27,10 +27,11 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="btnPlatforms" class="btn btn-ghost">🛒 電商清單</button>
-        <button id="btnSafeGuide" class="btn btn-ghost">🛡️ 避雷清單</button>
-        <button id="btnGhSettings" class="btn btn-ghost">⚙️ GitHub 同步</button>
-        <button id="btnCloudRefresh" class="btn btn-primary">🔄 立即雲端更新</button>
+        <button id="btnReloadData" class="btn btn-ghost" title="重新讀取最新資料">↻ 重新整理</button>
+        <button id="btnPlatforms" class="btn btn-ghost" title="自訂電商清單">🛒 電商</button>
+        <button id="btnSafeGuide" class="btn btn-ghost" title="買前避雷檢核">🛡️ 避雷</button>
+        <button id="btnGhSettings" class="btn btn-ghost" title="GitHub 同步設定">⚙️ 同步</button>
+        <button id="btnCloudRefresh" class="btn btn-primary" title="觸發 GitHub 雲端重新抓價">☁️ 雲端抓價</button>
       </div>
     </div>
   </header>
@@ -47,7 +48,9 @@
         <span id="syncStatus" class="hint">本機預覽模式</span>
       </div>
 
-      <form id="addModelForm" class="add-form">
+      <button id="btnToggleAddForm" type="button" class="btn btn-accent btn-full" style="margin-bottom:12px;">➕ 新增追蹤型號</button>
+
+      <form id="addModelForm" class="add-form hidden">
         <div class="form-group">
           <label for="modelName">型號 / 關鍵字 *</label>
           <input id="modelName" type="text" placeholder="例如：Sony WH-1000XM5、Garmin vivoactive 6" required />
@@ -164,6 +167,11 @@
       </div>
 
       <div id="dealsGrid" class="deals-grid"></div>
+
+      <div id="quickLinksSection" class="links-section hidden">
+        <div class="section-divider">🔗 各大電商低價直連（點擊直接搜尋該型號）</div>
+        <div id="directLinksGrid" class="direct-links-grid"></div>
+      </div>
     </section>
   </main>
 
@@ -345,6 +353,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=8"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

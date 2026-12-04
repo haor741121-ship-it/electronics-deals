@@ -593,58 +593,93 @@ function renderDeals() {
   else if (sortMode === 'newest') list.sort((a, b) => String(b.found_at || '').localeCompare(String(a.found_at || '')));
 
   const grid = document.getElementById('dealsGrid');
-  if (list.length === 0) {
-    grid.innerHTML = `<div class="empty-state">目前沒有符合條件的低價物件。<br/>試試放寬篩選條件，或點擊右上角「🔄 立即雲端更新」！</div>`;
+  const linksSection = document.getElementById('quickLinksSection');
+  const directGrid = document.getElementById('directLinksGrid');
+
+  const pricedList = list.filter((d) => d.price_twd != null);
+  const linkList = list.filter((d) => d.price_twd == null);
+
+  if (pricedList.length === 0 && linkList.length === 0) {
+    grid.innerHTML = `<div class="empty-state">目前沒有符合條件的低價物件。<br/>試試放寬篩選條件，或點擊右上角「☁️ 雲端抓價」！</div>`;
+    linksSection.classList.add('hidden');
     return;
   }
 
-  grid.innerHTML = list.map((d) => {
-    const mInfo = MARKET_LABELS[d.market] || { text: d.market, cls: 'tag-tw' };
-    const cLabel = COND_LABELS[d.condition] || '不限';
-    const tInfo = TRUST_META[d.trust_level] || TRUST_META.medium;
-    const atlBadge = d.is_all_time_low ? `<span class="tag tag-atl">🏆 歷史新低</span>` : '';
-    const dropBadge = d.price_drop_twd > 0 ? `<span class="tag tag-deal">📉 降 ${fmtPrice(d.price_drop_twd)}</span>` : '';
-    const saveBadge = d.isUnderBudget ? `<span class="tag tag-deal">🔥 低於預算省 ${fmtPrice(d.budgetSavings)}</span>` : '';
-    const featureBadges = (d.trust_badges || [])
-      .slice(0, 4)
-      .map((b) => `<span class="tag tag-feature">${escapeHtml(b)}</span>`)
-      .join('');
-    const locBadge = d.location ? `<span class="tag tag-cond">📍 ${escapeHtml(d.location)}</span>` : '';
-    const subPrice = d.currency_note && d.currency_note !== 'NT$'
-      ? escapeHtml(d.currency_note)
-      : d.original_price && d.original_price > d.price_twd
-      ? `原價 ${fmtPrice(d.original_price)}` : '';
+  if (pricedList.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="padding:26px 12px;">目前沒有抓到符合條件的即時標價商品，可直接點擊下方各大電商直連比價 👇</div>`;
+  } else {
+    grid.innerHTML = pricedList.map((d) => {
+      const mInfo = MARKET_LABELS[d.market] || { text: d.market, cls: 'tag-tw' };
+      const cLabel = COND_LABELS[d.condition] || '不限';
+      const tInfo = TRUST_META[d.trust_level] || TRUST_META.medium;
+      const atlBadge = d.is_all_time_low ? `<span class="tag tag-atl">🏆 歷史新低</span>` : '';
+      const dropBadge = d.price_drop_twd > 0 ? `<span class="tag tag-deal">📉 降 ${fmtPrice(d.price_drop_twd)}</span>` : '';
+      const saveBadge = d.isUnderBudget ? `<span class="tag tag-deal">🔥 低於預算省 ${fmtPrice(d.budgetSavings)}</span>` : '';
+      const featureBadges = (d.trust_badges || [])
+        .slice(0, 4)
+        .map((b) => `<span class="tag tag-feature">${escapeHtml(b)}</span>`)
+        .join('');
+      const locBadge = d.location ? `<span class="tag tag-cond">📍 ${escapeHtml(d.location)}</span>` : '';
+      const subPrice = d.currency_note && d.currency_note !== 'NT$'
+        ? escapeHtml(d.currency_note)
+        : d.original_price && d.original_price > d.price_twd
+        ? `原價 ${fmtPrice(d.original_price)}` : '';
 
-    return `
-      <article class="deal-card ${d.isUnderBudget ? 'under-budget' : ''} ${d.trust_level === 'caution' ? 'caution-card' : ''}">
-        <div>
-          <div class="deal-badges">
-            <span class="tag ${tInfo.cls}">${tInfo.text}</span>
-            <span class="tag ${mInfo.cls}">${mInfo.text}</span>
-            <span class="tag tag-cond">${cLabel}</span>
-            ${atlBadge}${dropBadge}${saveBadge}${locBadge}
+      return `
+        <article class="deal-card ${d.isUnderBudget ? 'under-budget' : ''} ${d.trust_level === 'caution' ? 'caution-card' : ''}">
+          <div>
+            <div class="deal-badges">
+              <span class="tag ${tInfo.cls}">${tInfo.text}</span>
+              <span class="tag ${mInfo.cls}">${mInfo.text}</span>
+              <span class="tag tag-cond">${cLabel}</span>
+              ${atlBadge}${dropBadge}${saveBadge}${locBadge}
+            </div>
+            ${featureBadges ? `<div class="deal-badges" style="margin-top:5px;">${featureBadges}</div>` : ''}
+            <div class="deal-model" style="margin-top:8px;">${escapeHtml(d.model_name)}</div>
+            <div class="deal-title" title="${escapeHtml(d.title)}">${escapeHtml(d.title)}</div>
           </div>
-          ${featureBadges ? `<div class="deal-badges" style="margin-top:5px;">${featureBadges}</div>` : ''}
-          <div class="deal-model" style="margin-top:8px;">${escapeHtml(d.model_name)}</div>
-          <div class="deal-title" title="${escapeHtml(d.title)}">${escapeHtml(d.title)}</div>
-        </div>
-        <div>
-          <div class="deal-price-row">
-            <div class="deal-price">${fmtPrice(d.price_twd)}</div>
-            <div class="deal-subprice">${subPrice}</div>
-          </div>
-          <div class="deal-footer">
-            <span>${escapeHtml(d.platform)}</span>
-            <div class="deal-footer-actions">
-              <button class="btn-mini-icon ${d.isFav ? 'fav-active' : ''}" data-fav-url="${escapeHtml(d.url)}" title="收藏">⭐</button>
-              <button class="btn-mini-icon" data-hide-url="${escapeHtml(d.url)}" title="略過不看">🙈</button>
-              <a class="deal-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">查看商品 ↗</a>
+          <div>
+            <div class="deal-price-row">
+              <div class="deal-price">${fmtPrice(d.price_twd)}</div>
+              <div class="deal-subprice">${subPrice}</div>
+            </div>
+            <div class="deal-footer">
+              <span>${escapeHtml(d.platform)}</span>
+              <div class="deal-footer-actions">
+                <button class="btn-mini-icon ${d.isFav ? 'fav-active' : ''}" data-fav-url="${escapeHtml(d.url)}" title="收藏">⭐</button>
+                <button class="btn-mini-icon" data-hide-url="${escapeHtml(d.url)}" title="略過不看">🙈</button>
+                <a class="deal-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">查看商品 ↗</a>
+              </div>
             </div>
           </div>
-        </div>
-      </article>
-    `;
-  }).join('');
+        </article>
+      `;
+    }).join('');
+  }
+
+  if (linkList.length > 0) {
+    linksSection.classList.remove('hidden');
+    directGrid.innerHTML = linkList.map((d) => {
+      const mInfo = MARKET_LABELS[d.market] || { text: d.market, cls: 'tag-tw' };
+      const cleanName = normalizeSearchQuery(d.model_name);
+      return `
+        <a class="direct-card" href="${escapeHtml(d.url)}" target="_blank" rel="noopener" data-copy-q="${escapeHtml(cleanName)}">
+          <div class="direct-card-info">
+            <div class="direct-card-plat">${escapeHtml(d.platform)} <span class="tag ${mInfo.cls}" style="font-size:0.65rem;">${mInfo.text}</span></div>
+            <div class="direct-card-model">${escapeHtml(d.model_name)} • ${escapeHtml(d.currency_note || '前往比價')}</div>
+          </div>
+          <span class="direct-card-arrow">↗</span>
+        </a>
+      `;
+    }).join('');
+    directGrid.querySelectorAll('[data-copy-q]').forEach((a) => {
+      a.addEventListener('click', () => {
+        if (navigator.clipboard && a.dataset.copyQ) navigator.clipboard.writeText(a.dataset.copyQ).catch(() => {});
+      });
+    });
+  } else {
+    linksSection.classList.add('hidden');
+  }
 
   grid.querySelectorAll('[data-fav-url]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -714,6 +749,8 @@ document.getElementById('addModelForm').addEventListener('submit', async (e) => 
   document.getElementById('targetPrice').value = '';
   document.getElementById('minPrice').value = '';
   document.getElementById('excludeKeywords').value = '';
+  document.getElementById('addModelForm').classList.add('hidden');
+  document.getElementById('btnToggleAddForm').textContent = '➕ 新增追蹤型號';
   await persistModels([...state.models, newItem], `Add model: ${name}`);
 });
 
@@ -904,6 +941,26 @@ document.getElementById('btnClearGh').addEventListener('click', async () => {
   document.getElementById('ghModal').classList.add('hidden');
   showToast('已清除 GitHub Token');
   await loadData();
+});
+
+document.getElementById('btnToggleAddForm').addEventListener('click', () => {
+  const form = document.getElementById('addModelForm');
+  const isHidden = form.classList.toggle('hidden');
+  document.getElementById('btnToggleAddForm').textContent = isHidden ? '➕ 新增追蹤型號' : '▲ 收合新增表單';
+  if (!isHidden) document.getElementById('modelName').focus();
+});
+
+document.getElementById('btnReloadData').addEventListener('click', async () => {
+  const btn = document.getElementById('btnReloadData');
+  btn.disabled = true;
+  btn.textContent = '⏳ 讀取中...';
+  try {
+    await loadData();
+    showToast('✅ 已重新整理最新資料！');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '↻ 重新整理';
+  }
 });
 
 document.getElementById('btnCloudRefresh').addEventListener('click', triggerCloudRefresh);
