@@ -2,8 +2,15 @@ name: Update Electronics Deals (Every 12h)
 
 on:
   schedule:
+    # UTC 00:00 & 12:00 = 台灣時間每日 08:00 與 20:00
     - cron: '0 0,12 * * *'
   workflow_dispatch:
+    inputs:
+      test_notify:
+        description: '發送一則 Discord 測試通知（勾選即可測試串接）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -21,12 +28,15 @@ jobs:
           python-version: '3.11'
 
       - name: Fetch latest cheap electronics deals
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TEST_NOTIFY: ${{ inputs.test_notify }}
         run: python3 scripts/update_deals.py
 
-      - name: Commit updated deals.json
+      - name: Commit updated deals and price history
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/deals.json
-          git diff --staged --quiet || git commit -m "chore: update deals ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git add data/deals.json data/history.json
+          git diff --staged --quiet || git commit -m "chore: update deals & history ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           git push
