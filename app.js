@@ -99,7 +99,8 @@ function normalizeSearchQuery(str) {
   return String(str || '')
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[™®©]/g, '')
+    .replace(/[™®©()\[\]{}]/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -108,7 +109,7 @@ function resolvePlatformUrl(template, encodedQuery) {
   if (!tpl) return '#';
   if (!tpl.includes('{q}')) {
     if (/shopee\.tw/i.test(tpl)) tpl = 'https://shopee.tw/search?keyword={q}&order=asc&sortBy=price';
-    else if (/carousell\.com/i.test(tpl)) tpl = 'https://tw.carousell.com/search/?query={q}&sort_by=3';
+    else if (/carousell\.com/i.test(tpl)) tpl = 'https://tw.carousell.com/search/{q}';
     else if (/ruten\.com\.tw/i.test(tpl)) tpl = 'https://www.ruten.com.tw/find/?q={q}&sort=prc%2Fac';
     else if (/momoshop\.com\.tw/i.test(tpl)) tpl = 'https://www.momoshop.com.tw/search/searchShop.jsp?keyword={q}&searchType=2';
     else if (/books\.com\.tw/i.test(tpl)) tpl = 'https://search.books.com.tw/search/query/key/{q}/sort/5';

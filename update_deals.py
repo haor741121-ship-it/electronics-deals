@@ -45,7 +45,7 @@ CITY_PATTERN = re.compile(r"(雙北|台北|臺北|新北|桃園|新竹|苗栗|�
 def normalize_query(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text)
     cleaned = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-    cleaned = re.sub(r"[™®©]", "", cleaned)
+    cleaned = re.sub(r"[™®©()\[\]{}]", " ", cleaned)
     return re.sub(r"\s+", " ", cleaned).strip()
 
 

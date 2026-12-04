@@ -95,7 +95,7 @@
       "condition": "used",
       "trust_level": "medium",
       "trust_badges": ["個人二手", "建議面交"],
-      "url_template": "https://tw.carousell.com/search/?query={q}&sort_by=3",
+      "url_template": "https://tw.carousell.com/search/{q}",
       "currency_note": "價格由低到高",
       "enabled": true
     },
