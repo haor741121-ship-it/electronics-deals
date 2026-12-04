@@ -1,20 +1,6 @@
 {
   "models": [
     {
-      "id": "sample-xm5",
-      "name": "Sony WH-1000XM5",
-      "category": "耳機 / 音訊",
-      "target_price_twd": 7500,
-      "condition": "any",
-      "markets": [
-        "tw_ecom",
-        "secondhand",
-        "overseas"
-      ],
-      "enabled": true,
-      "created_at": "2026-12-04T12:55:00+08:00"
-    },
-    {
       "id": "sample-4070s",
       "name": "RTX 4070 Super",
       "category": "顯示卡 / PC 零件",
