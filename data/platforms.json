@@ -1,0 +1,17 @@
+{
+  "platforms": [
+    {
+      "id": "plat-aw0o6i",
+      "name": "旋轉拍賣",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "url_template": "https://tw.carousell.com/",
+      "currency_note": "自訂平台比價",
+      "enabled": true
+    }
+  ]
+}
