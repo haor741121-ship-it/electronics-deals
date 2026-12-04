@@ -1,0 +1,37 @@
+{
+  "models": {
+    "m-cdro6ljw": {
+      "name": "文石 BOOX Go Color (Gen II) 7",
+      "all_time_low_twd": 8580,
+      "all_time_low_at": "2026-12-04T15:12:51+08:00",
+      "previous_low_twd": null,
+      "last_low_twd": 8580,
+      "snapshots": [
+        {
+          "date": "2026-12-04T15:12",
+          "min_price_twd": 8580
+        }
+      ]
+    },
+    "m-3znpgbkb": {
+      "name": "mx keys s",
+      "all_time_low_twd": 2000,
+      "all_time_low_at": "2026-12-04T15:12:51+08:00",
+      "previous_low_twd": null,
+      "last_low_twd": 2000,
+      "snapshots": [
+        {
+          "date": "2026-12-04T15:12",
+          "min_price_twd": 2000
+        }
+      ]
+    }
+  },
+  "notified": {
+    "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72": 8580,
+    "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX": 8580,
+    "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I": 8580,
+    "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79": 8580,
+    "https://www.ptt.cc/bbs/HardwareSale/M.1763991248.A.400.html": 2000
+  }
+}
