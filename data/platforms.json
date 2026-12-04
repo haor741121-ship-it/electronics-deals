@@ -12,6 +12,19 @@
       "url_template": "https://tw.carousell.com/",
       "currency_note": "自訂平台比價",
       "enabled": true
+    },
+    {
+      "id": "plat-m08nim",
+      "name": "蝦皮",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "url_template": "https://shopee.tw/",
+      "currency_note": "自訂平台比價",
+      "enabled": true
     }
   ]
 }
