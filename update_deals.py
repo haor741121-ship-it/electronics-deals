@@ -80,8 +80,9 @@ def matches_model_exclude(title: str, model: dict) -> bool:
     return False
 
 
-def fetch_pchome(model: dict) -> list[dict]:
+def fetch_pchome(model: dict) -> tuple[list[dict], int | None]:
     deals = []
+    official_price = None
     query = normalize_query(model["name"])
     min_price = get_min_reasonable_price(model)
     max_price = model.get("target_price_twd")
@@ -93,17 +94,21 @@ def fetch_pchome(model: dict) -> list[dict]:
         prods = data.get("prods") or []
         picked = 0
         for p in prods:
-            if picked >= 6:
-                break
             price = int(p.get("price") or 0)
             title = (p.get("name") or "").strip()
             if price < min_price or not title:
                 continue
-            if max_price is not None and price > int(max_price):
-                continue
             if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
                 continue
             cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
+            # Record lowest brand-new official retail price BEFORE max_price filtering
+            if cond == "new" and official_price is None:
+                official_price = price
+
+            if picked >= 6:
+                continue
+            if max_price is not None and price > int(max_price):
+                continue
             if model.get("condition") == "new" and cond != "new":
                 continue
             if model.get("condition") == "used" and cond == "new":
@@ -138,7 +143,7 @@ def fetch_pchome(model: dict) -> list[dict]:
             picked += 1
     except Exception as e:
         print(f"[WARN] PChome failed for {query}: {e}")
-    return deals
+    return deals, official_price
 
 
 def extract_ptt_price(text: str) -> int | None:
@@ -318,7 +323,7 @@ def build_direct_lowprice_cards(model: dict, platforms: list[dict]) -> list[dict
     return cards
 
 
-def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> tuple[dict, list[dict]]:
+def flag_anomalies_and_update_history(models: list[dict], deals: list[dict], official_prices: dict) -> tuple[dict, list[dict]]:
     history = {"models": {}, "notified": {}}
     if HISTORY_PATH.exists():
         try:
@@ -334,6 +339,20 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> 
 
     for m in models:
         mid = m["id"]
+        entry = history["models"].get(mid) or {
+            "name": m["name"],
+            "official_price_twd": None,
+            "all_time_low_twd": None,
+            "all_time_low_at": None,
+            "previous_low_twd": None,
+            "last_low_twd": None,
+            "snapshots": [],
+        }
+        entry["name"] = m["name"]
+        if official_prices.get(mid):
+            entry["official_price_twd"] = official_prices[mid]
+        history["models"][mid] = entry
+
         m_deals = [d for d in deals if d["model_id"] == mid and d.get("price_twd") is not None]
         if not m_deals:
             continue
@@ -356,20 +375,10 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> 
             continue
 
         current_low = min(safe_prices)
-        entry = history["models"].get(mid) or {
-            "name": m["name"],
-            "all_time_low_twd": None,
-            "all_time_low_at": None,
-            "previous_low_twd": None,
-            "last_low_twd": None,
-            "snapshots": [],
-        }
-
         prev_low = entry.get("last_low_twd")
         prev_atl = entry.get("all_time_low_twd")
         is_new_atl = prev_atl is None or current_low <= prev_atl
 
-        entry["name"] = m["name"]
         entry["previous_low_twd"] = prev_low
         entry["last_low_twd"] = current_low
         if is_new_atl:
@@ -481,13 +490,17 @@ def main():
     models = wl.get("models") or []
     platforms = load_platforms()
     all_deals = []
+    official_prices = {}
 
     for m in models:
         if m.get("enabled") is False:
             continue
         markets = m.get("markets") or ["tw_ecom", "secondhand", "overseas"]
         if "tw_ecom" in markets:
-            all_deals.extend(fetch_pchome(m))
+            pc_deals, off_price = fetch_pchome(m)
+            all_deals.extend(pc_deals)
+            if off_price:
+                official_prices[m["id"]] = off_price
         if "secondhand" in markets:
             all_deals.extend(fetch_ptt_secondhand(m))
         all_deals.extend(build_direct_lowprice_cards(m, platforms))
@@ -500,7 +513,7 @@ def main():
             seen.add(d["url"])
             deduped.append(d)
 
-    history, alerts = flag_anomalies_and_update_history(models, deduped)
+    history, alerts = flag_anomalies_and_update_history(models, deduped, official_prices)
 
     # Sort: items with numeric price first (cheapest first), then link cards
     deduped.sort(key=lambda x: (x["price_twd"] is None, x["price_twd"] or 10**9))

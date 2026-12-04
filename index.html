@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=12" />
 </head>
 <body>
   <header class="topbar">
@@ -67,9 +67,15 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="excludeKeywords">排除關鍵字（選填，用逗號分隔）</label>
-          <input id="excludeKeywords" type="text" autocomplete="off" placeholder="例如：套裝, 皮套, 5, 福利" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="officialPrice">官方定價 (NT$ 選填)</label>
+            <input id="officialPrice" type="number" min="0" step="100" placeholder="留空自動抓直營價" />
+          </div>
+          <div class="form-group">
+            <label for="excludeKeywords">排除關鍵字（逗號分隔）</label>
+            <input id="excludeKeywords" type="text" autocomplete="off" placeholder="例如：套裝, 皮套, 5" />
+          </div>
         </div>
 
         <div class="form-group">
@@ -151,10 +157,6 @@
           <option value="trust_first">高保障優先</option>
           <option value="newest">最新找到</option>
         </select>
-        <label class="toggle-budget">
-          <input id="onlyUnderBudget" type="checkbox" checked />
-          <span>🔥 隱藏超出預算</span>
-        </label>
         <label class="toggle-trust">
           <input id="onlyTrusted" type="checkbox" />
           <span>🛡️ 只看高保障 / 保固內</span>
@@ -199,9 +201,15 @@
             <input id="editMinPrice" type="number" min="0" step="100" placeholder="留空自動推算" />
           </div>
         </div>
-        <div class="form-group">
-          <label for="editExcludeKeywords">排除關鍵字（用逗號分隔）</label>
-          <input id="editExcludeKeywords" type="text" autocomplete="off" placeholder="例如：套裝, 皮套, 舊款" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editOfficialPrice">官方定價 (NT$ 選填)</label>
+            <input id="editOfficialPrice" type="number" min="0" step="100" placeholder="留空自動抓直營價" />
+          </div>
+          <div class="form-group">
+            <label for="editExcludeKeywords">排除關鍵字（逗號分隔）</label>
+            <input id="editExcludeKeywords" type="text" autocomplete="off" placeholder="例如：套裝, 皮套, 舊款" />
+          </div>
         </div>
         <div class="form-group">
           <label for="editModelCategory">分類</label>
@@ -353,6 +361,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>
