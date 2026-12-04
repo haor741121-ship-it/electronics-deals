@@ -941,8 +941,7 @@ document.getElementById('btnSaveGh').addEventListener('click', async () => {
   localStorage.removeItem(STORAGE_LOCAL_WL_KEY);
   document.getElementById('ghModal').classList.add('hidden');
   showToast('已儲存 GitHub 設定，正在同步...');
-  await document.getElementById('onlyUnderBudget').checked = true;
-loadData();
+  await loadData();
 });
 
 document.getElementById('btnClearGh').addEventListener('click', async () => {
@@ -951,8 +950,7 @@ document.getElementById('btnClearGh').addEventListener('click', async () => {
   state.watchlistSha = null;
   document.getElementById('ghModal').classList.add('hidden');
   showToast('已清除 GitHub Token');
-  await document.getElementById('onlyUnderBudget').checked = true;
-loadData();
+  await loadData();
 });
 
 document.getElementById('btnToggleAddForm').addEventListener('click', () => {
@@ -967,8 +965,7 @@ document.getElementById('btnReloadData').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = '⏳ 讀取中...';
   try {
-    await document.getElementById('onlyUnderBudget').checked = true;
-loadData();
+    await loadData();
     showToast('✅ 已重新整理最新資料！');
   } finally {
     btn.disabled = false;
