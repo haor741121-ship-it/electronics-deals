@@ -3,7 +3,7 @@
     "m-cdro6ljw": {
       "name": "文石 BOOX Go Color (Gen II) 7",
       "all_time_low_twd": 8580,
-      "all_time_low_at": "2026-12-04T15:58:09+08:00",
+      "all_time_low_at": "2026-12-04T16:01:26+08:00",
       "previous_low_twd": 8580,
       "last_low_twd": 8580,
       "snapshots": [
@@ -21,6 +21,10 @@
         },
         {
           "date": "2026-12-04T15:58",
+          "min_price_twd": 8580
+        },
+        {
+          "date": "2026-12-04T16:01",
           "min_price_twd": 8580
         }
       ]
@@ -49,22 +53,22 @@
     "m-hay972js": {
       "name": "XIAOMI 手環 9 PRO",
       "all_time_low_twd": 1700,
-      "all_time_low_at": "2026-12-04T15:58:09+08:00",
-      "previous_low_twd": null,
+      "all_time_low_at": "2026-12-04T16:01:26+08:00",
+      "previous_low_twd": 1700,
       "last_low_twd": 1700,
       "snapshots": [
         {
           "date": "2026-12-04T15:58",
+          "min_price_twd": 1700
+        },
+        {
+          "date": "2026-12-04T16:01",
           "min_price_twd": 1700
         }
       ]
     }
   },
   "notified": {
-    "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72": 8580,
-    "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX": 8580,
-    "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I": 8580,
-    "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79": 8580,
     "https://www.ptt.cc/bbs/watch/M.1754756739.A.8F3.html": 1700
   }
 }
