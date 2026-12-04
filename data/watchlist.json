@@ -27,6 +27,20 @@
       ],
       "enabled": true,
       "created_at": "2026-12-04T05:25:22.670Z"
+    },
+    {
+      "id": "m-hay972js",
+      "name": "Garmin vivoactive 6",
+      "category": "其他電子產品",
+      "target_price_twd": 8000,
+      "condition": "any",
+      "markets": [
+        "tw_ecom",
+        "secondhand",
+        "overseas"
+      ],
+      "enabled": true,
+      "created_at": "2026-12-04T05:31:42.638Z"
     }
   ]
 }
