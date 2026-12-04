@@ -103,17 +103,35 @@ function normalizeSearchQuery(str) {
     .trim();
 }
 
+function resolvePlatformUrl(template, encodedQuery) {
+  let tpl = String(template || '').trim();
+  if (!tpl) return '#';
+  if (!tpl.includes('{q}')) {
+    if (/shopee\.tw/i.test(tpl)) tpl = 'https://shopee.tw/search?keyword={q}&order=asc&sortBy=price';
+    else if (/carousell\.com/i.test(tpl)) tpl = 'https://tw.carousell.com/search/?query={q}&sort_by=3';
+    else if (/ruten\.com\.tw/i.test(tpl)) tpl = 'https://www.ruten.com.tw/find/?q={q}&sort=prc%2Fac';
+    else if (/momoshop\.com\.tw/i.test(tpl)) tpl = 'https://www.momoshop.com.tw/search/searchShop.jsp?keyword={q}&searchType=2';
+    else if (/books\.com\.tw/i.test(tpl)) tpl = 'https://search.books.com.tw/search/query/key/{q}/sort/5';
+    else if (/buy\.yahoo\.com/i.test(tpl)) tpl = 'https://tw.buy.yahoo.com/search/product?p={q}&sort=price_asc';
+    else if (/rakuten\.com\.tw/i.test(tpl)) tpl = 'https://www.rakuten.com.tw/search/{q}/?s=2';
+    else if (/biggo\.com\.tw/i.test(tpl)) tpl = 'https://biggo.com.tw/s/{q}/?sort=lp';
+  }
+  return tpl.includes('{q}') ? tpl.replace(/\{q\}/g, encodedQuery) : tpl;
+}
+
 function buildQuickSearchLinks(modelName) {
-  const q = encodeURIComponent(normalizeSearchQuery(modelName));
+  const cleanName = normalizeSearchQuery(modelName);
+  const q = encodeURIComponent(cleanName);
   const base = [
-    { label: 'PChome', url: `https://24h.pchome.com.tw/search/?q=${q}` },
-    { label: 'PTT', url: `https://www.ptt.cc/bbs/HardwareSale/search?q=${q}` },
+    { label: 'PChome', url: `https://24h.pchome.com.tw/search/?q=${q}`, qText: cleanName },
+    { label: 'PTT', url: `https://www.ptt.cc/bbs/HardwareSale/search?q=${q}`, qText: cleanName },
   ];
   const dynamic = state.platforms
     .filter((p) => p.enabled !== false && p.url_template)
     .map((p) => ({
       label: p.name.replace('全網比價', '').replace(' 購物網', '').replace(' Carousell', '').trim(),
-      url: p.url_template.includes('{q}') ? p.url_template.replace(/\{q\}/g, q) : p.url_template,
+      url: resolvePlatformUrl(p.url_template, q),
+      qText: cleanName,
     }));
   return [...base, ...dynamic];
 }
@@ -340,7 +358,7 @@ function renderWatchlist() {
 
   container.innerHTML = state.models.map((m) => {
     const links = buildQuickSearchLinks(m.name)
-      .map((l) => `<a class="quick-link" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`)
+      .map((l) => `<a class="quick-link" href="${l.url}" target="_blank" rel="noopener" data-copy-q="${escapeHtml(l.qText)}">${l.label}</a>`)
       .join('');
     const targetStr = m.target_price_twd ? `預算 ≤ ${fmtPrice(m.target_price_twd)}` : '不限預算';
     const minStr = m.min_price_twd ? ` • 最低 ≥ ${fmtPrice(m.min_price_twd)}` : '';
@@ -392,6 +410,14 @@ function renderWatchlist() {
 
   container.querySelectorAll('[data-chart-model]').forEach((btn) => {
     btn.addEventListener('click', () => openChartModal(btn.dataset.chartModel));
+  });
+
+  container.querySelectorAll('[data-copy-q]').forEach((a) => {
+    a.addEventListener('click', () => {
+      if (navigator.clipboard && a.dataset.copyQ) {
+        navigator.clipboard.writeText(a.dataset.copyQ).catch(() => {});
+      }
+    });
   });
 
   container.querySelectorAll('[data-delete-model]').forEach((btn) => {
