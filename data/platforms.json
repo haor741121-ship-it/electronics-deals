@@ -38,6 +38,19 @@
       "url_template": "https://www.momoshop.com.tw/",
       "currency_note": "自訂平台比價",
       "enabled": true
+    },
+    {
+      "id": "plat-zrgeoo",
+      "name": "淘寶",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "url_template": "https://world.taobao.com/",
+      "currency_note": "自訂平台比價",
+      "enabled": true
     }
   ]
 }
