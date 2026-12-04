@@ -84,6 +84,7 @@ def fetch_pchome(model: dict) -> list[dict]:
     deals = []
     query = normalize_query(model["name"])
     min_price = get_min_reasonable_price(model)
+    max_price = model.get("target_price_twd")
     encoded = urllib.parse.quote(query)
     url = f"https://ecshweb.pchome.com.tw/search/v3.3/all/results?q={encoded}&page=1&sort=prc/ac"
 
@@ -97,6 +98,8 @@ def fetch_pchome(model: dict) -> list[dict]:
             price = int(p.get("price") or 0)
             title = (p.get("name") or "").strip()
             if price < min_price or not title:
+                continue
+            if max_price is not None and price > int(max_price):
                 continue
             if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
                 continue
@@ -197,6 +200,7 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
 
     query = normalize_query(model["name"])
     min_price = get_min_reasonable_price(model)
+    max_price = model.get("target_price_twd")
     cat = model.get("category", "")
     boards = ["HardwareSale", "MacShop", "mobilesales", "Headphone", "DC_SALE", "Gamesale"]
     if "顯示卡" in cat or "PC" in cat:
@@ -234,6 +238,8 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
                 post_url = f"https://www.ptt.cc{href}"
                 price, trust_badges, location = parse_ptt_post_details(post_url, title)
                 if price is not None and price < min_price:
+                    continue
+                if price is not None and max_price is not None and price > int(max_price):
                     continue
 
                 deals.append({
