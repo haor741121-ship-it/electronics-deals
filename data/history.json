@@ -3,7 +3,7 @@
     "m-cdro6ljw": {
       "name": "文石 BOOX Go Color (Gen II) 7",
       "all_time_low_twd": 8580,
-      "all_time_low_at": "2026-12-04T16:38:44+08:00",
+      "all_time_low_at": "2026-12-04T16:41:53+08:00",
       "previous_low_twd": 8580,
       "last_low_twd": 8580,
       "snapshots": [
@@ -46,6 +46,10 @@
         {
           "date": "2026-12-04T16:38",
           "min_price_twd": 8580
+        },
+        {
+          "date": "2026-12-04T16:41",
+          "min_price_twd": 8580
         }
       ]
     },
@@ -73,7 +77,7 @@
     "m-hay972js": {
       "name": "XIAOMI 手環 9 PRO",
       "all_time_low_twd": 1700,
-      "all_time_low_at": "2026-12-04T16:38:44+08:00",
+      "all_time_low_at": "2026-12-04T16:41:53+08:00",
       "previous_low_twd": 1700,
       "last_low_twd": 1700,
       "snapshots": [
@@ -103,6 +107,10 @@
         },
         {
           "date": "2026-12-04T16:38",
+          "min_price_twd": 1700
+        },
+        {
+          "date": "2026-12-04T16:41",
           "min_price_twd": 1700
         }
       ]

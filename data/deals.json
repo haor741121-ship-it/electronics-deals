@@ -1,10 +1,10 @@
 {
-  "last_updated": "2026-12-04T16:38:44+08:00",
+  "last_updated": "2026-12-04T16:41:53+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
     {
-      "id": "ptt-watch-2075403",
+      "id": "ptt-watch-2412551",
       "model_id": "m-hay972js",
       "model_name": "XIAOMI 手環 9 PRO",
       "title": "[賣錶] Xiaomi 手環 9 Pro",
@@ -22,7 +22,7 @@
       ],
       "location": "桃園",
       "url": "https://www.ptt.cc/bbs/watch/M.1754756739.A.8F3.html",
-      "found_at": "2026-12-04T16:38:44+08:00",
+      "found_at": "2026-12-04T16:41:53+08:00",
       "is_all_time_low": true
     },
     {
@@ -43,7 +43,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-04T16:38:44+08:00",
+      "found_at": "2026-12-04T16:41:53+08:00",
       "is_all_time_low": true
     },
     {
@@ -64,7 +64,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-04T16:38:44+08:00",
+      "found_at": "2026-12-04T16:41:53+08:00",
       "is_all_time_low": true
     },
     {
@@ -85,7 +85,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-04T16:38:44+08:00",
+      "found_at": "2026-12-04T16:41:53+08:00",
       "is_all_time_low": true
     },
     {
@@ -106,7 +106,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-04T16:38:44+08:00",
+      "found_at": "2026-12-04T16:41:53+08:00",
       "is_all_time_low": true
     },
     {
@@ -127,7 +127,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-04T16:38:44+08:00"
+      "found_at": "2026-12-04T16:41:53+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP74",
@@ -147,7 +147,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-04T16:38:44+08:00"
+      "found_at": "2026-12-04T16:41:53+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-cdro6ljw",
@@ -166,7 +166,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/",
-      "found_at": "2026-12-04T16:38:44+08:00"
+      "found_at": "2026-12-04T16:41:53+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
@@ -185,7 +185,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/",
-      "found_at": "2026-12-04T16:38:44+08:00"
+      "found_at": "2026-12-04T16:41:53+08:00"
     }
   ]
 }
