@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>便宜電子產品追蹤看板</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
   <header class="topbar">
@@ -117,7 +117,7 @@
       <div id="modelFilterPills" class="pill-bar"></div>
 
       <div class="controls-bar">
-        <input id="searchInput" type="search" class="search-input" placeholder="搜尋標題、平台、地區、保固..." />
+        <input id="searchInput" type="search" name="deal_filter_query" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" class="search-input" placeholder="搜尋標題、平台、地區、保固..." />
         <select id="marketFilter" class="control-select">
           <option value="all">全部市場</option>
           <option value="tw_ecom">🇹🇼 台灣電商</option>
@@ -222,15 +222,15 @@
         <p class="modal-desc">設定後，你在手機或電腦網頁上「新增／修改／刪除型號」與「立即雲端更新」都會自動同步到 GitHub（Token 只存在你目前瀏覽器，不會上傳）。</p>
         <div class="form-group">
           <label for="ghOwner">GitHub 帳號 (Owner)</label>
-          <input id="ghOwner" type="text" placeholder="例如：your-username" />
+          <input id="ghOwner" type="text" autocomplete="off" placeholder="例如：your-username" />
         </div>
         <div class="form-group">
           <label for="ghRepo">專案名稱 (Repo)</label>
-          <input id="ghRepo" type="text" placeholder="例如：electronics-deals" />
+          <input id="ghRepo" type="text" autocomplete="off" placeholder="例如：electronics-deals" />
         </div>
         <div class="form-group">
           <label for="ghToken">Fine-grained Personal Access Token</label>
-          <input id="ghToken" type="password" placeholder="github_pat_..." />
+          <input id="ghToken" type="text" autocomplete="off" style="-webkit-text-security: disc;" placeholder="github_pat_..." />
         </div>
         <p class="modal-tip">💡 Token 只需勾選此 Repo 的 <strong>Contents (Read and write)</strong> 與 <strong>Actions (Read and write)</strong> 權限即可。</p>
         <div class="modal-actions">
@@ -260,6 +260,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>
