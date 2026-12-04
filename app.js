@@ -1,6 +1,15 @@
 const STORAGE_GH_KEY = 'edeals_gh_config_v1';
 const STORAGE_LOCAL_WL_KEY = 'edeals_local_watchlist_v1';
 const STORAGE_LOCAL_PLAT_KEY = 'edeals_local_platforms_v1';
+const STORAGE_FAV_KEY = 'edeals_favorites_v1';
+const STORAGE_HIDDEN_KEY = 'edeals_hidden_v1';
+
+function loadSet(key) {
+  try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch { return new Set(); }
+}
+function saveSet(key, set) {
+  localStorage.setItem(key, JSON.stringify(Array.from(set)));
+}
 
 const state = {
   models: [],
@@ -12,6 +21,8 @@ const state = {
   ghConfig: loadGhConfig(),
   watchlistSha: null,
   platformsSha: null,
+  favorites: loadSet(STORAGE_FAV_KEY),
+  hiddenDeals: loadSet(STORAGE_HIDDEN_KEY),
 };
 
 const MARKET_LABELS = {
@@ -290,6 +301,11 @@ async function persistModels(newModels, commitMsg) {
   renderAll();
 }
 
+function parseExcludeKeywords(raw) {
+  if (Array.isArray(raw)) return raw.map((s) => String(s).trim()).filter(Boolean);
+  return String(raw || '').split(/[,，、\s]+/).map((s) => s.trim()).filter(Boolean);
+}
+
 function openEditModal(modelId) {
   const m = state.models.find((item) => item.id === modelId);
   if (!m) return;
@@ -297,6 +313,7 @@ function openEditModal(modelId) {
   document.getElementById('editModelName').value = m.name || '';
   document.getElementById('editTargetPrice').value = m.target_price_twd ?? '';
   document.getElementById('editMinPrice').value = m.min_price_twd ?? '';
+  document.getElementById('editExcludeKeywords').value = parseExcludeKeywords(m.exclude_keywords).join(', ');
   document.getElementById('editModelCategory').value = m.category || '其他電子產品';
 
   const cond = m.condition || 'any';
@@ -328,7 +345,10 @@ function renderWatchlist() {
     const targetStr = m.target_price_twd ? `預算 ≤ ${fmtPrice(m.target_price_twd)}` : '不限預算';
     const minStr = m.min_price_twd ? ` • 最低 ≥ ${fmtPrice(m.min_price_twd)}` : '';
     const condStr = m.condition === 'new' ? '僅全新' : m.condition === 'used' ? '二手/福利' : '新舊不限';
+    const exList = parseExcludeKeywords(m.exclude_keywords);
+    const exStr = exList.length ? ` • 排除：${escapeHtml(exList.join('/'))}` : '';
     const hist = state.history[m.id];
+    const hasChart = hist?.snapshots && hist.snapshots.length > 0;
     const histHtml = hist?.all_time_low_twd
       ? `<div class="model-history">🏆 歷史最低：${fmtPrice(hist.all_time_low_twd)}${hist.previous_low_twd && hist.last_low_twd && hist.last_low_twd < hist.previous_low_twd ? `（較前次降 ${fmtPrice(hist.previous_low_twd - hist.last_low_twd)}）` : ''}</div>`
       : '';
@@ -341,11 +361,12 @@ function renderWatchlist() {
             <div class="model-meta">
               <span>${escapeHtml(m.category || '電子產品')}</span>
               <span>•</span><span>${targetStr}${minStr}</span>
-              <span>•</span><span>${condStr}</span>
+              <span>•</span><span>${condStr}${exStr}</span>
             </div>
             ${histHtml}
           </div>
           <div class="model-actions">
+            ${hasChart ? `<button class="btn btn-sm btn-ghost" data-chart-model="${escapeHtml(m.id)}">📈 走勢</button>` : ''}
             <button class="btn btn-sm btn-ghost" data-edit-model="${escapeHtml(m.id)}">✏️ 編輯</button>
             <button class="btn btn-sm btn-ghost" data-toggle-model="${escapeHtml(m.id)}">${m.enabled !== false ? '暫停' : '啟用'}</button>
             <button class="btn btn-sm btn-danger-ghost" data-delete-model="${escapeHtml(m.id)}">刪除</button>
@@ -367,6 +388,10 @@ function renderWatchlist() {
 
   container.querySelectorAll('[data-edit-model]').forEach((btn) => {
     btn.addEventListener('click', () => openEditModal(btn.dataset.editModel));
+  });
+
+  container.querySelectorAll('[data-chart-model]').forEach((btn) => {
+    btn.addEventListener('click', () => openChartModal(btn.dataset.chartModel));
   });
 
   container.querySelectorAll('[data-delete-model]').forEach((btn) => {
@@ -418,6 +443,64 @@ function isDealTrusted(d) {
   return badges.some((b) => b.includes('保固') || b.includes('發票') || b.includes('直營') || b.includes('未拆'));
 }
 
+function openChartModal(modelId) {
+  const m = state.models.find((x) => x.id === modelId);
+  const hist = state.history[modelId];
+  if (!m || !hist || !hist.snapshots?.length) return;
+
+  document.getElementById('chartTitle').textContent = `📈 ${m.name} — 價格走勢`;
+  const snaps = hist.snapshots;
+  const target = m.target_price_twd;
+  document.getElementById('chartStats').innerHTML = `
+    <span>🏆 歷史最低：<strong>${fmtPrice(hist.all_time_low_twd)}</strong></span>
+    <span>🕒 最新最低：<strong>${fmtPrice(hist.last_low_twd)}</strong></span>
+    ${target ? `<span>🎯 目標預算：<strong>${fmtPrice(target)}</strong></span>` : ''}
+    <span>📊 紀錄次數：<strong>${snaps.length} 次</strong></span>
+  `;
+
+  const w = 520, h = 230, padL = 58, padR = 20, padT = 20, padB = 34;
+  const prices = snaps.map((s) => s.min_price_twd);
+  if (target) prices.push(target);
+  const minP = Math.min(...prices) * 0.92;
+  const maxP = Math.max(...prices) * 1.05 || minP + 1000;
+  const spanP = Math.max(1, maxP - minP);
+
+  const xOf = (i) => snaps.length === 1 ? (padL + w - padR) / 2 : padL + (i / (snaps.length - 1)) * (w - padL - padR);
+  const yOf = (p) => padT + (1 - (p - minP) / spanP) * (h - padT - padB);
+
+  const pts = snaps.map((s, i) => `${xOf(i).toFixed(1)},${yOf(s.min_price_twd).toFixed(1)}`).join(' ');
+  const dots = snaps.map((s, i) => `
+    <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(s.min_price_twd).toFixed(1)}" r="4.5" fill="#3b82f6" stroke="#fff" stroke-width="1.5">
+      <title>${s.date}：${fmtPrice(s.min_price_twd)}</title>
+    </circle>
+  `).join('');
+
+  const targetLine = target ? `
+    <line x1="${padL}" y1="${yOf(target).toFixed(1)}" x2="${w - padR}" y2="${yOf(target).toFixed(1)}" stroke="#10b981" stroke-dasharray="5,4" stroke-width="1.5" />
+    <text x="${w - padR - 4}" y="${(yOf(target) - 5).toFixed(1)}" text-anchor="end" fill="#34d399" font-size="11">預算 ${fmtPrice(target)}</text>
+  ` : '';
+
+  const yTicks = [minP, (minP + maxP) / 2, maxP].map((v) => `
+    <line x1="${padL}" y1="${yOf(v).toFixed(1)}" x2="${w - padR}" y2="${yOf(v).toFixed(1)}" stroke="#1e293b" stroke-width="1" />
+    <text x="${padL - 6}" y="${(yOf(v) + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${Math.round(v).toLocaleString()}</text>
+  `).join('');
+
+  const firstDate = snaps[0].date.slice(5, 16);
+  const lastDate = snaps[snaps.length - 1].date.slice(5, 16);
+
+  document.getElementById('chartContainer').innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+      ${yTicks}
+      ${targetLine}
+      ${snaps.length > 1 ? `<polyline fill="none" stroke="#60a5fa" stroke-width="2.5" points="${pts}" />` : ''}
+      ${dots}
+      <text x="${padL}" y="${h - 8}" fill="#94a3b8" font-size="10">${firstDate}</text>
+      <text x="${w - padR}" y="${h - 8}" text-anchor="end" fill="#94a3b8" font-size="10">${lastDate}</text>
+    </svg>
+  `;
+  document.getElementById('chartModal').classList.remove('hidden');
+}
+
 function renderDeals() {
   const modelMap = new Map(state.models.map((m) => [m.id, m]));
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -426,9 +509,17 @@ function renderDeals() {
   const sortMode = document.getElementById('sortSelect').value;
   const onlyUnderBudget = document.getElementById('onlyUnderBudget').checked;
   const onlyTrusted = document.getElementById('onlyTrusted').checked;
+  const onlyFav = document.getElementById('onlyFav').checked;
 
   const enriched = state.deals
-    .filter((d) => modelMap.has(d.model_id))
+    .filter((d) => {
+      const model = modelMap.get(d.model_id);
+      if (!model) return false;
+      if (state.hiddenDeals.has(d.url)) return false;
+      const exKws = parseExcludeKeywords(model.exclude_keywords).map((k) => k.toLowerCase());
+      if (exKws.length && exKws.some((k) => String(d.title || '').toLowerCase().includes(k))) return false;
+      return true;
+    })
     .map((d) => {
       const model = modelMap.get(d.model_id);
       const target = model?.target_price_twd ?? null;
@@ -436,7 +527,8 @@ function renderDeals() {
       const diff = target != null && d.price_twd != null ? target - d.price_twd : -Infinity;
       const trusted = isDealTrusted(d);
       const trustScore = TRUST_META[d.trust_level]?.score ?? 2;
-      return { ...d, target_price_twd: target, isUnderBudget, budgetSavings: diff, trusted, trustScore };
+      const isFav = state.favorites.has(d.url);
+      return { ...d, target_price_twd: target, isUnderBudget, budgetSavings: diff, trusted, trustScore, isFav };
     });
 
   document.getElementById('kpiModels').textContent = state.models.filter((m) => m.enabled !== false).length;
@@ -444,7 +536,13 @@ function renderDeals() {
   document.getElementById('kpiUnderBudget').textContent = enriched.filter((d) => d.isUnderBudget).length;
   document.getElementById('kpiTrusted').textContent = enriched.filter((d) => d.trusted).length;
   document.getElementById('tabDealsCount').textContent = enriched.length;
+  document.getElementById('favCount').textContent = enriched.filter((d) => d.isFav).length;
   document.getElementById('lastUpdated').textContent = '最後更新：' + fmtTime(state.lastUpdated);
+
+  const restoreBtn = document.getElementById('btnRestoreHidden');
+  const hiddenCount = state.hiddenDeals.size;
+  document.getElementById('hiddenCount').textContent = hiddenCount;
+  restoreBtn.classList.toggle('hidden', hiddenCount === 0);
 
   let list = enriched.filter((d) => {
     if (state.selectedModelId !== 'all' && d.model_id !== state.selectedModelId) return false;
@@ -453,6 +551,7 @@ function renderDeals() {
     if (conditionFilter === 'used' && d.condition === 'new') return false;
     if (onlyUnderBudget && !d.isUnderBudget) return false;
     if (onlyTrusted && !d.trusted) return false;
+    if (onlyFav && !d.isFav) return false;
     if (q) {
       const hay = `${d.title} ${d.model_name} ${d.platform} ${(d.trust_badges || []).join(' ')} ${d.location || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -509,12 +608,35 @@ function renderDeals() {
           </div>
           <div class="deal-footer">
             <span>${escapeHtml(d.platform)}</span>
-            <a class="deal-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">查看商品 ↗</a>
+            <div class="deal-footer-actions">
+              <button class="btn-mini-icon ${d.isFav ? 'fav-active' : ''}" data-fav-url="${escapeHtml(d.url)}" title="收藏">⭐</button>
+              <button class="btn-mini-icon" data-hide-url="${escapeHtml(d.url)}" title="略過不看">🙈</button>
+              <a class="deal-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">查看商品 ↗</a>
+            </div>
           </div>
         </div>
       </article>
     `;
   }).join('');
+
+  grid.querySelectorAll('[data-fav-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const url = btn.dataset.favUrl;
+      if (state.favorites.has(url)) state.favorites.delete(url);
+      else state.favorites.add(url);
+      saveSet(STORAGE_FAV_KEY, state.favorites);
+      renderDeals();
+    });
+  });
+
+  grid.querySelectorAll('[data-hide-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.hiddenDeals.add(btn.dataset.hideUrl);
+      saveSet(STORAGE_HIDDEN_KEY, state.hiddenDeals);
+      showToast('已略過此商品（可隨時點「恢復已略過」）');
+      renderDeals();
+    });
+  });
 }
 
 function renderAll() {
@@ -543,6 +665,7 @@ document.getElementById('addModelForm').addEventListener('submit', async (e) => 
   if (!name) return;
   const targetPrice = document.getElementById('targetPrice').value.trim();
   const minPrice = document.getElementById('minPrice').value.trim();
+  const excludeKeywords = parseExcludeKeywords(document.getElementById('excludeKeywords').value);
   const category = document.getElementById('modelCategory').value;
   const condition = document.querySelector('input[name="condition"]:checked')?.value || 'any';
   const markets = Array.from(document.querySelectorAll('input[name="markets"]:checked')).map((c) => c.value);
@@ -553,6 +676,7 @@ document.getElementById('addModelForm').addEventListener('submit', async (e) => 
     category,
     target_price_twd: targetPrice ? Number(targetPrice) : null,
     min_price_twd: minPrice ? Number(minPrice) : null,
+    exclude_keywords: excludeKeywords,
     condition,
     markets: markets.length ? markets : ['tw_ecom', 'secondhand', 'overseas'],
     enabled: true,
@@ -562,6 +686,7 @@ document.getElementById('addModelForm').addEventListener('submit', async (e) => 
   document.getElementById('modelName').value = '';
   document.getElementById('targetPrice').value = '';
   document.getElementById('minPrice').value = '';
+  document.getElementById('excludeKeywords').value = '';
   await persistModels([...state.models, newItem], `Add model: ${name}`);
 });
 
@@ -573,6 +698,7 @@ document.getElementById('editModelForm').addEventListener('submit', async (e) =>
   if (!name) return;
   const targetVal = document.getElementById('editTargetPrice').value.trim();
   const minVal = document.getElementById('editMinPrice').value.trim();
+  const excludeKeywords = parseExcludeKeywords(document.getElementById('editExcludeKeywords').value);
   const category = document.getElementById('editModelCategory').value;
   const condition = document.querySelector('input[name="editCondition"]:checked')?.value || 'any';
   const markets = Array.from(document.querySelectorAll('input[name="editMarkets"]:checked')).map((c) => c.value);
@@ -585,6 +711,7 @@ document.getElementById('editModelForm').addEventListener('submit', async (e) =>
           category,
           target_price_twd: targetVal ? Number(targetVal) : null,
           min_price_twd: minVal ? Number(minVal) : null,
+          exclude_keywords: excludeKeywords,
           condition,
           markets: markets.length ? markets : ['tw_ecom', 'secondhand', 'overseas'],
           updated_at: new Date().toISOString(),
@@ -708,7 +835,17 @@ document.getElementById('btnClearGh').addEventListener('click', async () => {
 
 document.getElementById('btnCloudRefresh').addEventListener('click', triggerCloudRefresh);
 
-['searchInput', 'marketFilter', 'conditionFilter', 'sortSelect', 'onlyUnderBudget', 'onlyTrusted'].forEach((id) => {
+document.getElementById('closeChartModal').addEventListener('click', () => document.getElementById('chartModal').classList.add('hidden'));
+document.querySelector('#chartModal .modal-backdrop').addEventListener('click', () => document.getElementById('chartModal').classList.add('hidden'));
+
+document.getElementById('btnRestoreHidden').addEventListener('click', () => {
+  state.hiddenDeals.clear();
+  saveSet(STORAGE_HIDDEN_KEY, state.hiddenDeals);
+  showToast('已恢復所有略過的商品');
+  renderDeals();
+});
+
+['searchInput', 'marketFilter', 'conditionFilter', 'sortSelect', 'onlyUnderBudget', 'onlyTrusted', 'onlyFav'].forEach((id) => {
   document.getElementById(id).addEventListener('input', renderDeals);
   document.getElementById(id).addEventListener('change', renderDeals);
 });

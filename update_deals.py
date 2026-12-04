@@ -65,6 +65,21 @@ def get_min_reasonable_price(model: dict) -> int:
     return int(target * 0.25) if target else 300
 
 
+def get_exclude_keywords(model: dict) -> list[str]:
+    raw = model.get("exclude_keywords") or []
+    if isinstance(raw, str):
+        raw = re.split(r"[,，、\s]+", raw)
+    return [k.strip().lower() for k in raw if k and k.strip()]
+
+
+def matches_model_exclude(title: str, model: dict) -> bool:
+    low = title.lower()
+    for kw in get_exclude_keywords(model):
+        if kw in low:
+            return True
+    return False
+
+
 def fetch_pchome(model: dict) -> list[dict]:
     deals = []
     query = normalize_query(model["name"])
@@ -83,7 +98,7 @@ def fetch_pchome(model: dict) -> list[dict]:
             title = (p.get("name") or "").strip()
             if price < min_price or not title:
                 continue
-            if EXCLUDE_PATTERN.search(title):
+            if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
                 continue
             cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
             if model.get("condition") == "new" and cond != "new":
@@ -213,7 +228,7 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
                 title = html.unescape(raw_title).strip()
                 if not re.search(r"\[賣|\[出售|\[販售", title):
                     continue
-                if re.search(r"售出|已售|徵", title) or EXCLUDE_PATTERN.search(title):
+                if re.search(r"售出|已售|徵", title) or EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
                     continue
 
                 post_url = f"https://www.ptt.cc{href}"
@@ -298,17 +313,18 @@ def build_direct_lowprice_cards(model: dict, platforms: list[dict]) -> list[dict
 
 
 def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> tuple[dict, list[dict]]:
-    history = {"models": {}}
+    history = {"models": {}, "notified": {}}
     if HISTORY_PATH.exists():
         try:
             history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
-            if "models" not in history:
-                history = {"models": {}}
+            history.setdefault("models", {})
+            history.setdefault("notified", {})
         except Exception:
-            history = {"models": {}}
+            history = {"models": {}, "notified": {}}
 
+    prev_notified = history.get("notified") or {}
+    new_notified = {}
     alerts = []
-    model_map = {m["id"]: m for m in models}
 
     for m in models:
         mid = m["id"]
@@ -374,17 +390,25 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> 
             hit_budget = target is not None and d["price_twd"] <= target
             hit_new_atl = prev_atl is not None and d["price_twd"] < prev_atl
             if hit_budget or hit_new_atl:
-                alerts.append({
-                    "model_name": m["name"],
-                    "title": d["title"],
-                    "price_twd": d["price_twd"],
-                    "target_price_twd": target,
-                    "platform": d["platform"],
-                    "trust_badges": d.get("trust_badges") or [],
-                    "is_all_time_low": d.get("is_all_time_low", False),
-                    "url": d["url"],
-                })
+                url = d["url"]
+                last_sent_price = prev_notified.get(url)
+                # Keep tracking current notified deals; only alert if new or cheaper than last notification
+                if last_sent_price is None or d["price_twd"] < last_sent_price:
+                    alerts.append({
+                        "model_name": m["name"],
+                        "title": d["title"],
+                        "price_twd": d["price_twd"],
+                        "target_price_twd": target,
+                        "platform": d["platform"],
+                        "trust_badges": d.get("trust_badges") or [],
+                        "is_all_time_low": d.get("is_all_time_low", False),
+                        "url": url,
+                    })
+                    new_notified[url] = d["price_twd"]
+                else:
+                    new_notified[url] = last_sent_price
 
+    history["notified"] = new_notified
     return history, alerts
 
 

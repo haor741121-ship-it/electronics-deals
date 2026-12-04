@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>便宜電子產品追蹤看板</title>
-  <link rel="stylesheet" href="./style.css?v=3" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -56,6 +62,11 @@
             <label for="minPrice">最低合理價 (防配件)</label>
             <input id="minPrice" type="number" min="0" step="100" placeholder="選填，自動推算" />
           </div>
+        </div>
+
+        <div class="form-group">
+          <label for="excludeKeywords">排除關鍵字（選填，用逗號分隔）</label>
+          <input id="excludeKeywords" type="text" autocomplete="off" placeholder="例如：套裝, 皮套, 5, 福利" />
         </div>
 
         <div class="form-group">
@@ -145,6 +156,11 @@
           <input id="onlyTrusted" type="checkbox" />
           <span>🛡️ 只看高保障 / 保固內</span>
         </label>
+        <label class="toggle-fav">
+          <input id="onlyFav" type="checkbox" />
+          <span>⭐ 只看收藏 (<span id="favCount">0</span>)</span>
+        </label>
+        <button id="btnRestoreHidden" class="btn btn-sm btn-ghost hidden">👁️ 恢復已略過 (<span id="hiddenCount">0</span>)</button>
       </div>
 
       <div id="dealsGrid" class="deals-grid"></div>
@@ -174,6 +190,10 @@
             <label for="editMinPrice">最低合理價 (防配件)</label>
             <input id="editMinPrice" type="number" min="0" step="100" placeholder="留空自動推算" />
           </div>
+        </div>
+        <div class="form-group">
+          <label for="editExcludeKeywords">排除關鍵字（用逗號分隔）</label>
+          <input id="editExcludeKeywords" type="text" autocomplete="off" placeholder="例如：套裝, 皮套, 舊款" />
         </div>
         <div class="form-group">
           <label for="editModelCategory">分類</label>
@@ -238,6 +258,21 @@
           <button id="btnClearGh" class="btn btn-danger-ghost">清除設定</button>
           <button id="btnSaveGh" class="btn btn-primary">儲存並連線</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Trend Chart Modal -->
+  <div id="chartModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="chartTitle">📈 價格走勢</h3>
+        <button id="closeChartModal" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="chartStats" class="chart-stats"></div>
+        <div id="chartContainer" class="chart-box"></div>
       </div>
     </div>
   </div>
@@ -308,6 +343,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

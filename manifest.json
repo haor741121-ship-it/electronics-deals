@@ -1,0 +1,17 @@
+{
+  "name": "便宜電子產品追蹤看板",
+  "short_name": "便宜3C看板",
+  "description": "每日自動追蹤台灣電商、二手與海外低價電子產品",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
