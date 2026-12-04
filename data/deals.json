@@ -1,167 +1,29 @@
 {
-  "last_updated": "2026-12-04T15:56:23+08:00",
+  "last_updated": "2026-12-04T15:58:09+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
     {
-      "id": "ptt-HardwareSale-5662161",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "[賣/雙北/面交] 羅技 MX KEYS S鍵盤",
-      "price_twd": 2000,
+      "id": "ptt-watch-9876869",
+      "model_id": "m-hay972js",
+      "model_name": "XIAOMI 手環 9 PRO",
+      "title": "[賣錶] Xiaomi 手環 9 Pro",
+      "price_twd": 1700,
       "original_price": null,
       "currency_note": "PTT 二手",
-      "platform": "PTT HardwareSale",
-      "market": "secondhand",
-      "condition": "used",
-      "trust_level": "medium",
-      "trust_badges": [
-        "可面交"
-      ],
-      "location": "雙北",
-      "url": "https://www.ptt.cc/bbs/HardwareSale/M.1763991248.A.400.html",
-      "found_at": "2026-12-04T15:56:23+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "ptt-HardwareSale-4439177",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "[賣/新竹/皆可] 羅技MX keys S鍵盤（白色）",
-      "price_twd": 2500,
-      "original_price": null,
-      "currency_note": "PTT 二手",
-      "platform": "PTT HardwareSale",
+      "platform": "PTT watch",
       "market": "secondhand",
       "condition": "used",
       "trust_level": "medium",
       "trust_badges": [
         "有發票",
-        "可面交"
+        "可面交",
+        "全新未拆"
       ],
-      "location": "新竹",
-      "url": "https://www.ptt.cc/bbs/HardwareSale/M.1729419872.A.AAE.html",
-      "found_at": "2026-12-04T15:56:23+08:00"
-    },
-    {
-      "id": "pchome-DCBE2G-A900GH6OL",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "MX Keys S 無線智能鍵盤 石墨灰",
-      "price_twd": 2990,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DCBE2G-A900GH6OL",
-      "found_at": "2026-12-04T15:56:23+08:00"
-    },
-    {
-      "id": "pchome-DCBE2G-A900GH9KJ",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "MX Keys S 無線智能鍵盤 珍珠白",
-      "price_twd": 2990,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DCBE2G-A900GH9KJ",
-      "found_at": "2026-12-04T15:56:23+08:00"
-    },
-    {
-      "id": "pchome-DSAR0V-A900GEH7M",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "MX KEYS S 無線智能鍵盤 - 石墨灰",
-      "price_twd": 2990,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSAR0V-A900GEH7M",
-      "found_at": "2026-12-04T15:56:23+08:00"
-    },
-    {
-      "id": "pchome-DSAR0V-A900GFBIU",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "MX KEYS S 無線智能鍵盤 - 珍珠白",
-      "price_twd": 2990,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSAR0V-A900GFBIU",
-      "found_at": "2026-12-04T15:56:23+08:00"
-    },
-    {
-      "id": "pchome-DSAR0X-1900HB8A7",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "MX KEYS S 無線智能鍵盤 - 珍珠白+MX 手托",
-      "price_twd": 3690,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSAR0X-1900HB8A7",
-      "found_at": "2026-12-04T15:56:23+08:00"
-    },
-    {
-      "id": "pchome-DSAR0X-1900H8XRU",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "MX KEYS S 無線智能鍵盤 - 石墨灰+MX 手托",
-      "price_twd": 3690,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSAR0X-1900H8XRU",
-      "found_at": "2026-12-04T15:56:23+08:00"
+      "location": "桃園",
+      "url": "https://www.ptt.cc/bbs/watch/M.1754756739.A.8F3.html",
+      "found_at": "2026-12-04T15:58:09+08:00",
+      "is_all_time_low": true
     },
     {
       "id": "pchome-DSBE9M-A900JSP72",
@@ -181,7 +43,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-04T15:56:23+08:00",
+      "found_at": "2026-12-04T15:58:09+08:00",
       "is_all_time_low": true
     },
     {
@@ -202,7 +64,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-04T15:56:23+08:00",
+      "found_at": "2026-12-04T15:58:09+08:00",
       "is_all_time_low": true
     },
     {
@@ -223,7 +85,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-04T15:56:23+08:00",
+      "found_at": "2026-12-04T15:58:09+08:00",
       "is_all_time_low": true
     },
     {
@@ -244,7 +106,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-04T15:56:23+08:00",
+      "found_at": "2026-12-04T15:58:09+08:00",
       "is_all_time_low": true
     },
     {
@@ -265,7 +127,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-04T15:56:23+08:00"
+      "found_at": "2026-12-04T15:58:09+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP7Z",
@@ -285,7 +147,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-04T15:56:23+08:00"
+      "found_at": "2026-12-04T15:58:09+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-cdro6ljw",
@@ -304,7 +166,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/",
-      "found_at": "2026-12-04T15:56:23+08:00"
+      "found_at": "2026-12-04T15:58:09+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
@@ -323,28 +185,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/",
-      "found_at": "2026-12-04T15:56:23+08:00"
-    },
-    {
-      "id": "ptt-HardwareSale-3812308",
-      "model_id": "m-3znpgbkb",
-      "model_name": "mx keys s",
-      "title": "[賣/全國/皆可] 羅技MX Keys S 鍵盤 黑",
-      "price_twd": null,
-      "original_price": null,
-      "currency_note": "PTT 賣文（點擊看詳情）",
-      "platform": "PTT HardwareSale",
-      "market": "secondhand",
-      "condition": "used",
-      "trust_level": "medium",
-      "trust_badges": [
-        "可面交",
-        "全新未拆",
-        "盒裝完整"
-      ],
-      "location": null,
-      "url": "https://www.ptt.cc/bbs/HardwareSale/M.1772874221.A.9C7.html",
-      "found_at": "2026-12-04T15:56:23+08:00"
+      "found_at": "2026-12-04T15:58:09+08:00"
     }
   ]
 }
