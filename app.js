@@ -549,7 +549,7 @@ function renderDeals() {
     if (marketFilter !== 'all' && d.market !== marketFilter) return false;
     if (conditionFilter === 'new' && d.condition !== 'new') return false;
     if (conditionFilter === 'used' && d.condition === 'new') return false;
-    if (onlyUnderBudget && !d.isUnderBudget) return false;
+    if (onlyUnderBudget && d.target_price_twd != null && d.price_twd != null && d.price_twd > d.target_price_twd) return false;
     if (onlyTrusted && !d.trusted) return false;
     if (onlyFav && !d.isFav) return false;
     if (q) {
