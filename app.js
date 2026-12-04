@@ -298,10 +298,16 @@ async function loadData() {
   }
 
   try {
-    const dealsRes = await fetch(`./data/deals.json${bust}`);
-    const dealsData = await dealsRes.json();
-    state.deals = Array.isArray(dealsData.deals) ? dealsData.deals : [];
-    state.lastUpdated = dealsData.last_updated || null;
+    if (isGhSynced()) {
+      const { json: dealsData } = await fetchFileFromGitHub('data/deals.json');
+      state.deals = Array.isArray(dealsData.deals) ? dealsData.deals : [];
+      state.lastUpdated = dealsData.last_updated || null;
+    } else {
+      const dealsRes = await fetch(`./data/deals.json${bust}`);
+      const dealsData = await dealsRes.json();
+      state.deals = Array.isArray(dealsData.deals) ? dealsData.deals : [];
+      state.lastUpdated = dealsData.last_updated || null;
+    }
   } catch {}
 
   try {
@@ -322,10 +328,15 @@ async function loadData() {
   }
 
   try {
-    const histRes = await fetch(`./data/history.json${bust}`);
-    if (histRes.ok) {
-      const histData = await histRes.json();
+    if (isGhSynced()) {
+      const { json: histData } = await fetchFileFromGitHub('data/history.json');
       state.history = histData.models || {};
+    } else {
+      const histRes = await fetch(`./data/history.json${bust}`);
+      if (histRes.ok) {
+        const histData = await histRes.json();
+        state.history = histData.models || {};
+      }
     }
   } catch {}
 
@@ -479,6 +490,13 @@ function renderWatchlist() {
   });
 }
 
+function isPttDealExpired(deal) {
+  const m = String(deal.url || '').match(/\/M\.(\d{9,11})\.A\./);
+  if (!m) return false;
+  const ageDays = (Date.now() - Number(m[1]) * 1000) / (1000 * 60 * 60 * 24);
+  return ageDays > 30;
+}
+
 function renderModelPills() {
   const bar = document.getElementById('modelFilterPills');
   const modelMap = new Map(state.models.map((m) => [m.id, m]));
@@ -486,6 +504,7 @@ function renderModelPills() {
     const model = modelMap.get(d.model_id);
     if (!model || d.price_twd == null) return false;
     if (state.hiddenDeals.has(d.url)) return false;
+    if (isPttDealExpired(d)) return false;
     if (model.target_price_twd != null && d.price_twd > model.target_price_twd) return false;
     const exKws = parseExcludeKeywords(model.exclude_keywords).map((k) => k.toLowerCase());
     if (exKws.length && exKws.some((k) => String(d.title || '').toLowerCase().includes(k))) return false;
@@ -588,6 +607,7 @@ function renderDeals() {
       const model = modelMap.get(d.model_id);
       if (!model) return false;
       if (state.hiddenDeals.has(d.url)) return false;
+      if (isPttDealExpired(d)) return false;
       if (model.target_price_twd != null && d.price_twd != null && d.price_twd > model.target_price_twd) return false;
       const exKws = parseExcludeKeywords(model.exclude_keywords).map((k) => k.toLowerCase());
       if (exKws.length && exKws.some((k) => String(d.title || '').toLowerCase().includes(k))) return false;
