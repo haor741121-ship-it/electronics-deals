@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T13:25:51+08:00",
+  "last_updated": "2026-12-04T13:33:24+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
@@ -15,7 +15,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP79",
@@ -29,7 +29,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "pchome-DCBR00-A900IRFRX",
@@ -43,7 +43,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "pchome-DCBR00-A900IR33I",
@@ -57,7 +57,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP7Z",
@@ -71,7 +71,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP74",
@@ -85,7 +85,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "link-biggo-m-cdro6ljw",
@@ -99,7 +99,7 @@
       "market": "tw_ecom",
       "condition": "new",
       "url": "https://biggo.com.tw/s/%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207/?sort=lp",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "link-amzus-m-cdro6ljw",
@@ -113,7 +113,7 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.com/s?k=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207&s=price-asc-rank",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
       "id": "link-amzjp-m-cdro6ljw",
@@ -127,49 +127,49 @@
       "market": "overseas",
       "condition": "new",
       "url": "https://www.amazon.co.jp/s?k=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20%28Gen%20II%29%207&s=price-asc-rank",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
-      "id": "link-biggo-m-q2ieli9z",
-      "model_id": "m-q2ieli9z",
-      "model_name": "Garmin vívoactive 6",
-      "title": "Garmin vívoactive 6 — BigGo 全網低價即時比價（momo / 蝦皮 / PChome）",
+      "id": "link-biggo-m-hay972js",
+      "model_id": "m-hay972js",
+      "model_name": "Garmin vivoactive 6",
+      "title": "Garmin vivoactive 6 — BigGo 全網低價即時比價（momo / 蝦皮 / PChome）",
       "price_twd": null,
       "original_price": null,
       "currency_note": "即時比價直連",
       "platform": "BigGo 全網比價",
       "market": "tw_ecom",
       "condition": "new",
-      "url": "https://biggo.com.tw/s/Garmin%20v%C3%ADvoactive%206/?sort=lp",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "url": "https://biggo.com.tw/s/Garmin%20vivoactive%206/?sort=lp",
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
-      "id": "link-amzus-m-q2ieli9z",
-      "model_id": "m-q2ieli9z",
-      "model_name": "Garmin vívoactive 6",
-      "title": "Garmin vívoactive 6 — Amazon US 價格由低到高",
+      "id": "link-amzus-m-hay972js",
+      "model_id": "m-hay972js",
+      "model_name": "Garmin vivoactive 6",
+      "title": "Garmin vivoactive 6 — Amazon US 價格由低到高",
       "price_twd": null,
       "original_price": null,
       "currency_note": "USD（未含運稅）",
       "platform": "Amazon US",
       "market": "overseas",
       "condition": "new",
-      "url": "https://www.amazon.com/s?k=Garmin%20v%C3%ADvoactive%206&s=price-asc-rank",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "url": "https://www.amazon.com/s?k=Garmin%20vivoactive%206&s=price-asc-rank",
+      "found_at": "2026-12-04T13:33:24+08:00"
     },
     {
-      "id": "link-amzjp-m-q2ieli9z",
-      "model_id": "m-q2ieli9z",
-      "model_name": "Garmin vívoactive 6",
-      "title": "Garmin vívoactive 6 — Amazon JP 日亞價格由低到高",
+      "id": "link-amzjp-m-hay972js",
+      "model_id": "m-hay972js",
+      "model_name": "Garmin vivoactive 6",
+      "title": "Garmin vivoactive 6 — Amazon JP 日亞價格由低到高",
       "price_twd": null,
       "original_price": null,
       "currency_note": "JPY（未含運稅）",
       "platform": "Amazon JP",
       "market": "overseas",
       "condition": "new",
-      "url": "https://www.amazon.co.jp/s?k=Garmin%20v%C3%ADvoactive%206&s=price-asc-rank",
-      "found_at": "2026-12-04T13:25:51+08:00"
+      "url": "https://www.amazon.co.jp/s?k=Garmin%20vivoactive%206&s=price-asc-rank",
+      "found_at": "2026-12-04T13:33:24+08:00"
     }
   ]
 }
