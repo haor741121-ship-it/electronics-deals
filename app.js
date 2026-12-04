@@ -776,12 +776,28 @@ function renderPlatformsList() {
           <div class="plat-url" title="${escapeHtml(p.url_template)}">${escapeHtml(p.url_template)}</div>
         </div>
         <div class="plat-actions">
+          <button class="btn btn-sm btn-ghost" data-edit-plat="${escapeHtml(p.id)}">✏️ 編輯</button>
           <button class="btn btn-sm btn-ghost" data-toggle-plat="${escapeHtml(p.id)}">${p.enabled !== false ? '停用' : '啟用'}</button>
           <button class="btn btn-sm btn-danger-ghost" data-del-plat="${escapeHtml(p.id)}">刪除</button>
         </div>
       </div>
     `;
   }).join('');
+
+  listEl.querySelectorAll('[data-edit-plat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = state.platforms.find((p) => p.id === btn.dataset.editPlat);
+      if (!target) return;
+      document.getElementById('platEditId').value = target.id;
+      document.getElementById('platName').value = target.name || '';
+      document.getElementById('platUrl').value = target.url_template || '';
+      document.getElementById('platMarket').value = target.market || 'tw_ecom';
+      document.getElementById('platTrust').value = target.trust_level || 'medium';
+      document.getElementById('btnSubmitPlat').textContent = '💾 儲存修改';
+      document.getElementById('btnCancelPlatEdit').classList.remove('hidden');
+      document.getElementById('platName').focus();
+    });
+  });
 
   listEl.querySelectorAll('[data-toggle-plat]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -802,7 +818,18 @@ function renderPlatformsList() {
   });
 }
 
+function resetPlatformForm() {
+  document.getElementById('platEditId').value = '';
+  document.getElementById('platName').value = '';
+  document.getElementById('platUrl').value = '';
+  document.getElementById('btnSubmitPlat').textContent = '➕ 新增電商';
+  document.getElementById('btnCancelPlatEdit').classList.add('hidden');
+}
+
+document.getElementById('btnCancelPlatEdit').addEventListener('click', resetPlatformForm);
+
 document.getElementById('btnPlatforms').addEventListener('click', () => {
+  resetPlatformForm();
   renderPlatformsList();
   document.getElementById('platformsModal').classList.remove('hidden');
 });
@@ -811,11 +838,31 @@ document.querySelector('#platformsModal .modal-backdrop').addEventListener('clic
 
 document.getElementById('addPlatformForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const editId = document.getElementById('platEditId').value.trim();
   const name = document.getElementById('platName').value.trim();
   const url = document.getElementById('platUrl').value.trim();
   const market = document.getElementById('platMarket').value;
   const trust = document.getElementById('platTrust').value;
   if (!name || !url) return;
+
+  if (editId) {
+    const updated = state.platforms.map((p) =>
+      p.id === editId
+        ? {
+            ...p,
+            name,
+            market,
+            condition: market === 'secondhand' ? 'used' : 'new',
+            trust_level: trust,
+            trust_badges: trust === 'high' ? ['高保障直營'] : ['自訂平台'],
+            url_template: url,
+          }
+        : p
+    );
+    resetPlatformForm();
+    await persistPlatforms(updated, `Edit platform: ${name}`);
+    return;
+  }
 
   const newPlat = {
     id: 'plat-' + Math.random().toString(36).slice(2, 8),
@@ -829,8 +876,7 @@ document.getElementById('addPlatformForm').addEventListener('submit', async (e) 
     enabled: true,
   };
 
-  document.getElementById('platName').value = '';
-  document.getElementById('platUrl').value = '';
+  resetPlatformForm();
   await persistPlatforms([...state.platforms, newPlat], `Add platform: ${name}`);
 });
 

@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -288,6 +288,7 @@
       <div class="modal-body">
         <p class="modal-desc">可自由開關、刪除或新增想逛的電商網站。內建會自動抓價的 <strong>PChome 24h</strong> 與 <strong>PTT 二手板</strong> 會常駐運作。</p>
         <form id="addPlatformForm" class="add-form" style="margin-bottom:12px;">
+          <input id="platEditId" type="hidden" />
           <div class="form-row">
             <div class="form-group">
               <label for="platName">電商 / 平台名稱 *</label>
@@ -314,8 +315,9 @@
                 <option value="medium" selected>🟡 一般商城 / 二手</option>
               </select>
             </div>
-            <div class="form-group" style="display:flex;align-items:flex-end;">
-              <button type="submit" class="btn btn-accent btn-full">➕ 新增電商</button>
+            <div class="form-group" style="display:flex;align-items:flex-end;gap:6px;">
+              <button type="submit" id="btnSubmitPlat" class="btn btn-accent btn-full">➕ 新增電商</button>
+              <button type="button" id="btnCancelPlatEdit" class="btn btn-ghost hidden">取消</button>
             </div>
           </div>
         </form>
@@ -343,6 +345,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>
