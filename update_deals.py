@@ -80,69 +80,107 @@ def matches_model_exclude(title: str, model: dict) -> bool:
     return False
 
 
+BRAND_ALIASES = [
+    ("xiaomi", "小米"),
+    ("boox", "文石"),
+    ("sony", "索尼"),
+    ("apple", "蘋果"),
+    ("samsung", "三星"),
+    ("asus", "華碩"),
+    ("acer", "宏碁"),
+    ("lenovo", "聯想"),
+    ("nintendo", "任天堂"),
+    ("logitech", "羅技"),
+    ("dyson", "戴森"),
+]
+
+
+def build_query_variants(query: str) -> list[str]:
+    variants = [query]
+    low = query.lower()
+    for en, zh in BRAND_ALIASES:
+        if en in low and zh not in query:
+            alt = re.sub(re.escape(en), zh, query, flags=re.I).strip()
+            if alt not in variants:
+                variants.append(alt)
+        elif zh in query and en not in low:
+            alt = query.replace(zh, en).strip()
+            if alt not in variants:
+                variants.append(alt)
+    return variants[:3]
+
+
 def fetch_pchome(model: dict) -> tuple[list[dict], int | None]:
     deals = []
     official_price = None
-    query = normalize_query(model["name"])
+    base_query = normalize_query(model["name"])
     min_price = get_min_reasonable_price(model)
     max_price = model.get("target_price_twd")
-    encoded = urllib.parse.quote(query)
-    url = f"https://ecshweb.pchome.com.tw/search/v3.3/all/results?q={encoded}&page=1&sort=prc/ac"
+    seen_ids = set()
 
-    try:
-        data = json.loads(fetch_text(url))
-        prods = data.get("prods") or []
-        picked = 0
-        for p in prods:
-            price = int(p.get("price") or 0)
-            title = (p.get("name") or "").strip()
-            if price < min_price or not title:
-                continue
-            if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
-                continue
-            cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
-            # Record lowest brand-new official retail price BEFORE max_price filtering
-            if cond == "new" and official_price is None:
-                official_price = price
+    for query in build_query_variants(base_query):
+        if len(deals) >= 6 and official_price is not None:
+            break
+        encoded = urllib.parse.quote(query)
+        url = f"https://ecshweb.pchome.com.tw/search/v3.3/all/results?q={encoded}&page=1&sort=prc/ac"
 
-            if picked >= 6:
-                continue
-            if max_price is not None and price > int(max_price):
-                continue
-            if model.get("condition") == "new" and cond != "new":
-                continue
-            if model.get("condition") == "used" and cond == "new":
-                continue
+        try:
+            data = json.loads(fetch_text(url))
+            prods = data.get("prods") or []
+            for p in prods:
+                pid = p.get("Id")
+                if not pid or pid in seen_ids:
+                    continue
+                price = int(p.get("price") or 0)
+                title = (p.get("name") or "").strip()
+                if price < min_price or not title:
+                    continue
+                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                    continue
+                cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
+                # Record lowest brand-new official retail price BEFORE max_price filtering
+                if cond == "new" and official_price is None:
+                    official_price = price
 
-            orig = p.get("originPrice")
-            orig_price = int(orig) if orig and int(orig) > price else None
+                if len(deals) >= 6:
+                    continue
+                if max_price is not None and price > int(max_price):
+                    continue
+                if model.get("condition") == "new" and cond != "new":
+                    continue
+                if model.get("condition") == "used" and cond == "new":
+                    continue
 
-            trust_badges = ["大型直營", "7天鑑賞期"]
-            if re.search(r"公司貨|原廠|保固", title):
-                trust_badges.append("原廠保固")
-            if cond == "refurbished":
-                trust_badges.append("官方福利品")
+                orig = p.get("originPrice")
+                orig_price = int(orig) if orig and int(orig) > price else None
 
-            deals.append({
-                "id": f"pchome-{p.get('Id')}",
-                "model_id": model["id"],
-                "model_name": model["name"],
-                "title": title,
-                "price_twd": price,
-                "original_price": orig_price,
-                "currency_note": "NT$",
-                "platform": "PChome 24h",
-                "market": "tw_ecom",
-                "condition": cond,
-                "trust_level": "high",
-                "trust_badges": trust_badges,
-                "location": None,
-                "url": f"https://24h.pchome.com.tw/prod/{p.get('Id')}",
-                "found_at": NOW_ISO,
-            })
-            picked += 1
-    except Exception as e:
-        print(f"[WARN] PChome failed for {query}: {e}")
+                trust_badges = ["大型直營", "7天鑑賞期"]
+                if re.search(r"公司貨|原廠|保固", title):
+                    trust_badges.append("原廠保固")
+                if cond == "refurbished":
+                    trust_badges.append("官方福利品")
+
+                seen_ids.add(pid)
+                deals.append({
+                    "id": f"pchome-{pid}",
+                    "model_id": model["id"],
+                    "model_name": model["name"],
+                    "title": title,
+                    "price_twd": price,
+                    "original_price": orig_price,
+                    "currency_note": "NT$",
+                    "platform": "PChome 24h",
+                    "market": "tw_ecom",
+                    "condition": cond,
+                    "trust_level": "high",
+                    "trust_badges": trust_badges,
+                    "location": None,
+                    "posted_at": None,
+                    "url": f"https://24h.pchome.com.tw/prod/{pid}",
+                    "found_at": NOW_ISO,
+                })
+        except Exception as e:
+            print(f"[WARN] PChome failed for {query}: {e}")
     return deals, official_price
 
 
@@ -162,13 +200,28 @@ def extract_ptt_price(text: str) -> int | None:
     return None
 
 
-def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | None, list[str], str | None]:
+def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | None, list[str], str | None, str | None, bool]:
     badges = []
     location = None
+    posted_at = None
+    is_expired = False
     price = extract_ptt_price(fallback_title)
 
     try:
         body_html = fetch_text(post_url, timeout=8, extra_headers={"Cookie": "over18=1"})
+        # Extract PTT post timestamp (e.g. "Wed Dec  3 21:15:42 2026")
+        time_m = re.search(r'article-meta-tag">時間</span><span class="article-meta-value">([^<]+)</span>', body_html)
+        if time_m:
+            raw_time = re.sub(r"\s+", " ", time_m.group(1).strip())
+            try:
+                post_dt = datetime.strptime(raw_time, "%a %b %d %H:%M:%S %Y").replace(tzinfo=TW_TZ)
+                age_days = (datetime.now(TW_TZ) - post_dt).days
+                if age_days > 30:
+                    is_expired = True
+                posted_at = post_dt.strftime("%m/%d")
+            except Exception:
+                pass
+
         # Strip HTML tags for text inspection
         plain = re.sub(r"<[^>]+>", " ", body_html)
         plain = html.unescape(re.sub(r"\s+", " ", plain))
@@ -195,7 +248,7 @@ def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | No
     except Exception:
         pass
 
-    return price, badges, location
+    return price, badges, location, posted_at, is_expired
 
 
 def fetch_ptt_secondhand(model: dict) -> list[dict]:
@@ -241,7 +294,9 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
                     continue
 
                 post_url = f"https://www.ptt.cc{href}"
-                price, trust_badges, location = parse_ptt_post_details(post_url, title)
+                price, trust_badges, location, posted_at, is_expired = parse_ptt_post_details(post_url, title)
+                if is_expired:
+                    continue
                 if price is not None and price < min_price:
                     continue
                 if price is not None and max_price is not None and price > int(max_price):
@@ -261,6 +316,7 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
                     "trust_level": "medium",
                     "trust_badges": trust_badges,
                     "location": location,
+                    "posted_at": posted_at,
                     "url": post_url,
                     "found_at": NOW_ISO,
                 })

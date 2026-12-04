@@ -666,6 +666,7 @@ function renderDeals() {
         .map((b) => `<span class="tag tag-feature">${escapeHtml(b)}</span>`)
         .join('');
       const locBadge = d.location ? `<span class="tag tag-cond">📍 ${escapeHtml(d.location)}</span>` : '';
+      const dateBadge = d.posted_at ? `<span class="tag tag-cond">🗓️ ${escapeHtml(d.posted_at)}</span>` : '';
       const subPrice = d.currency_note && d.currency_note !== 'NT$'
         ? escapeHtml(d.currency_note)
         : d.original_price && d.original_price > d.price_twd
@@ -678,7 +679,7 @@ function renderDeals() {
               <span class="tag ${tInfo.cls}">${tInfo.text}</span>
               <span class="tag ${mInfo.cls}">${mInfo.text}</span>
               <span class="tag tag-cond">${cLabel}</span>
-              ${atlBadge}${dropBadge}${saveBadge}${locBadge}
+              ${atlBadge}${dropBadge}${saveBadge}${locBadge}${dateBadge}
             </div>
             ${featureBadges ? `<div class="deal-badges" style="margin-top:5px;">${featureBadges}</div>` : ''}
             <div class="deal-model" style="margin-top:8px;">${escapeHtml(d.model_name)}</div>
