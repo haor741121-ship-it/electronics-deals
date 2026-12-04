@@ -200,6 +200,16 @@ def extract_ptt_price(text: str) -> int | None:
     return None
 
 
+def parse_ptt_url_datetime(post_url: str) -> datetime | None:
+    m = re.search(r"/M\.(\d{9,11})\.A\.", post_url)
+    if m:
+        try:
+            return datetime.fromtimestamp(int(m.group(1)), tz=TW_TZ)
+        except Exception:
+            return None
+    return None
+
+
 def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | None, list[str], str | None, str | None, bool]:
     badges = []
     location = None
@@ -207,20 +217,28 @@ def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | No
     is_expired = False
     price = extract_ptt_price(fallback_title)
 
+    # 1. Exact timestamp directly from PTT URL (100% reliable)
+    url_dt = parse_ptt_url_datetime(post_url)
+    if url_dt is not None:
+        age_days = (datetime.now(TW_TZ) - url_dt).days
+        if age_days > 30:
+            return None, [], None, url_dt.strftime("%Y/%m/%d"), True
+        posted_at = url_dt.strftime("%m/%d")
+
     try:
         body_html = fetch_text(post_url, timeout=8, extra_headers={"Cookie": "over18=1"})
-        # Extract PTT post timestamp (e.g. "Wed Dec  3 21:15:42 2026")
-        time_m = re.search(r'article-meta-tag">時間</span><span class="article-meta-value">([^<]+)</span>', body_html)
-        if time_m:
-            raw_time = re.sub(r"\s+", " ", time_m.group(1).strip())
-            try:
-                post_dt = datetime.strptime(raw_time, "%a %b %d %H:%M:%S %Y").replace(tzinfo=TW_TZ)
-                age_days = (datetime.now(TW_TZ) - post_dt).days
-                if age_days > 30:
-                    is_expired = True
-                posted_at = post_dt.strftime("%m/%d")
-            except Exception:
-                pass
+        # Fallback timestamp from HTML if URL didn't match
+        if url_dt is None:
+            time_m = re.search(r'article-meta-tag">時間</span>\s*<span class="article-meta-value">([^<]+)</span>', body_html)
+            if time_m:
+                raw_time = re.sub(r"\s+", " ", time_m.group(1).strip())
+                try:
+                    post_dt = datetime.strptime(raw_time, "%a %b %d %H:%M:%S %Y").replace(tzinfo=TW_TZ)
+                    if (datetime.now(TW_TZ) - post_dt).days > 30:
+                        return None, [], None, post_dt.strftime("%Y/%m/%d"), True
+                    posted_at = post_dt.strftime("%m/%d")
+                except Exception:
+                    pass
 
         # Strip HTML tags for text inspection
         plain = re.sub(r"<[^>]+>", " ", body_html)
