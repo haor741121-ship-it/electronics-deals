@@ -5,6 +5,12 @@ on:
     # UTC 00:00 & 12:00 = 台灣時間每日 08:00 與 20:00
     - cron: '0 0,12 * * *'
   workflow_dispatch:
+    inputs:
+      test_notify:
+        description: '發送一則 Discord / Telegram 測試通知（勾選即可測試串接）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -26,6 +32,7 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_NOTIFY: ${{ inputs.test_notify }}
         run: python3 scripts/update_deals.py
 
       - name: Commit updated deals and price history

@@ -413,25 +413,31 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> 
 
 
 def send_notifications(alerts: list[dict]):
-    if not alerts:
+    test_mode = os.environ.get("TEST_NOTIFY", "").lower() == "true"
+    if not alerts and not test_mode:
         return
 
-    # Keep top 8 cheapest alerts to avoid spam
-    alerts.sort(key=lambda x: x["price_twd"])
-    top_alerts = alerts[:8]
+    if alerts:
+        # Keep top 8 cheapest alerts to avoid spam
+        alerts.sort(key=lambda x: x["price_twd"])
+        top_alerts = alerts[:8]
 
-    lines = ["⚡ 便宜電子產品追蹤通知（低於預算 / 歷史新低）\n"]
-    for a in top_alerts:
-        badges = " / ".join(a["trust_badges"][:3])
-        atl_tag = " 🏆歷史新低" if a["is_all_time_low"] else ""
-        lines.append(
-            f"• [{a['model_name']}] NT${a['price_twd']:,}{atl_tag} ({a['platform']})\n"
-            f"  {a['title'][:55]}\n"
-            f"  {('🛡️ ' + badges + ' | ') if badges else ''}{a['url']}"
-        )
-    message = "\n".join(lines)
+        lines = ["⚡ 便宜電子產品追蹤通知（低於預算 / 歷史新低）\n"]
+        for a in top_alerts:
+            badges = " / ".join(a["trust_badges"][:3])
+            atl_tag = " 🏆歷史新低" if a["is_all_time_low"] else ""
+            lines.append(
+                f"• [{a['model_name']}] NT${a['price_twd']:,}{atl_tag} ({a['platform']})\n"
+                f"  {a['title'][:55]}\n"
+                f"  {('🛡️ ' + badges + ' | ') if badges else ''}{a['url']}"
+            )
+        message = "\n".join(lines)
+    else:
+        message = f"✅ 測試成功！你的「便宜電子產品追蹤看板」已正式串接推播通知（測試時間：{NOW_ISO}）。之後只要出現低於預算或歷史新低商品就會自動通知你！"
 
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if not discord_url and test_mode:
+        print("[WARN] DISCORD_WEBHOOK_URL secret is empty or not set!")
     if discord_url:
         try:
             payload = json.dumps({"content": message[:1950]}).encode("utf-8")
