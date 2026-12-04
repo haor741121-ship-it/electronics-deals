@@ -369,7 +369,11 @@ function renderWatchlist() {
     const exStr = exList.length ? ` • 排除：${escapeHtml(exList.join('/'))}` : '';
     const hist = state.history[m.id];
     const hasChart = hist?.snapshots && hist.snapshots.length > 0;
-    const officialPrice = m.official_price_twd || hist?.official_price_twd || null;
+    const pchomeNew = state.deals
+      .filter((d) => d.model_id === m.id && d.platform === 'PChome 24h' && d.condition === 'new' && d.price_twd != null)
+      .map((d) => d.price_twd);
+    const inferredOfficial = pchomeNew.length ? Math.min(...pchomeNew) : null;
+    const officialPrice = m.official_price_twd || hist?.official_price_twd || inferredOfficial || null;
     const officialHtml = officialPrice
       ? `<div class="model-official">🏷️ 官方／直營價：${fmtPrice(officialPrice)}</div>`
       : '';
@@ -449,13 +453,21 @@ function renderWatchlist() {
 
 function renderModelPills() {
   const bar = document.getElementById('modelFilterPills');
-  const modelIds = new Set(state.models.map((m) => m.id));
-  const validDeals = state.deals.filter((d) => modelIds.has(d.model_id));
+  const modelMap = new Map(state.models.map((m) => [m.id, m]));
+  const validPricedDeals = state.deals.filter((d) => {
+    const model = modelMap.get(d.model_id);
+    if (!model || d.price_twd == null) return false;
+    if (state.hiddenDeals.has(d.url)) return false;
+    if (model.target_price_twd != null && d.price_twd > model.target_price_twd) return false;
+    const exKws = parseExcludeKeywords(model.exclude_keywords).map((k) => k.toLowerCase());
+    if (exKws.length && exKws.some((k) => String(d.title || '').toLowerCase().includes(k))) return false;
+    return true;
+  });
   const pills = [
-    `<button class="pill ${state.selectedModelId === 'all' ? 'active' : ''}" data-pill="all">全部型號 (${validDeals.length})</button>`,
+    `<button class="pill ${state.selectedModelId === 'all' ? 'active' : ''}" data-pill="all">全部型號 (${validPricedDeals.length})</button>`,
   ];
   for (const m of state.models) {
-    const count = validDeals.filter((d) => d.model_id === m.id).length;
+    const count = validPricedDeals.filter((d) => d.model_id === m.id).length;
     pills.push(
       `<button class="pill ${state.selectedModelId === m.id ? 'active' : ''}" data-pill="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${count})</button>`
     );
@@ -564,11 +576,12 @@ function renderDeals() {
       return { ...d, target_price_twd: target, isUnderBudget, budgetSavings: diff, trusted, trustScore, isFav };
     });
 
+  const pricedAll = enriched.filter((d) => d.price_twd != null);
   document.getElementById('kpiModels').textContent = state.models.filter((m) => m.enabled !== false).length;
-  document.getElementById('kpiDeals').textContent = enriched.length;
-  document.getElementById('kpiUnderBudget').textContent = enriched.filter((d) => d.isUnderBudget).length;
-  document.getElementById('kpiTrusted').textContent = enriched.filter((d) => d.trusted).length;
-  document.getElementById('tabDealsCount').textContent = enriched.length;
+  document.getElementById('kpiDeals').textContent = pricedAll.length;
+  document.getElementById('kpiUnderBudget').textContent = pricedAll.filter((d) => d.isUnderBudget).length;
+  document.getElementById('kpiTrusted').textContent = pricedAll.filter((d) => d.trusted).length;
+  document.getElementById('tabDealsCount').textContent = pricedAll.length;
   document.getElementById('favCount').textContent = enriched.filter((d) => d.isFav).length;
   document.getElementById('lastUpdated').textContent = '最後更新：' + fmtTime(state.lastUpdated);
 
@@ -667,8 +680,9 @@ function renderDeals() {
     directGrid.innerHTML = linkList.map((d) => {
       const mInfo = MARKET_LABELS[d.market] || { text: d.market, cls: 'tag-tw' };
       const cleanName = normalizeSearchQuery(d.model_name);
+      const resolvedUrl = resolvePlatformUrl(d.url, encodeURIComponent(cleanName));
       return `
-        <a class="direct-card" href="${escapeHtml(d.url)}" target="_blank" rel="noopener" data-copy-q="${escapeHtml(cleanName)}">
+        <a class="direct-card" href="${escapeHtml(resolvedUrl)}" target="_blank" rel="noopener" data-copy-q="${escapeHtml(cleanName)}">
           <div class="direct-card-info">
             <div class="direct-card-plat">${escapeHtml(d.platform)} <span class="tag ${mInfo.cls}" style="font-size:0.65rem;">${mInfo.text}</span></div>
             <div class="direct-card-model">${escapeHtml(d.model_name)} • ${escapeHtml(d.currency_note || '前往比價')}</div>

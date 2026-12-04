@@ -298,9 +298,27 @@ def build_direct_lowprice_cards(model: dict, platforms: list[dict]) -> list[dict
         if model_cond == "used" and p_cond == "new" and p_market != "secondhand":
             continue
 
-        tpl = plat.get("url_template", "")
+        tpl = (plat.get("url_template") or "").strip()
         if not tpl:
             continue
+        if "{q}" not in tpl:
+            low_tpl = tpl.lower()
+            if "shopee.tw" in low_tpl:
+                tpl = "https://shopee.tw/search?keyword={q}&order=asc&sortBy=price"
+            elif "carousell.com" in low_tpl:
+                tpl = "https://tw.carousell.com/search/{q}"
+            elif "ruten.com.tw" in low_tpl:
+                tpl = "https://www.ruten.com.tw/find/?q={q}&sort=prc%2Fac"
+            elif "momoshop.com.tw" in low_tpl:
+                tpl = "https://www.momoshop.com.tw/search/searchShop.jsp?keyword={q}&searchType=2"
+            elif "books.com.tw" in low_tpl:
+                tpl = "https://search.books.com.tw/search/query/key/{q}/sort/5"
+            elif "buy.yahoo.com" in low_tpl:
+                tpl = "https://tw.buy.yahoo.com/search/product?p={q}&sort=price_asc"
+            elif "rakuten.com.tw" in low_tpl:
+                tpl = "https://www.rakuten.com.tw/search/{q}/?s=2"
+            elif "biggo.com.tw" in low_tpl:
+                tpl = "https://biggo.com.tw/s/{q}/?sort=lp"
         url = tpl.replace("{q}", q) if "{q}" in tpl else tpl
 
         cards.append({
