@@ -1,10 +1,10 @@
 {
-  "last_updated": "2026-12-04T17:14:08+08:00",
+  "last_updated": "2026-12-04T17:20:33+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
     {
-      "id": "ptt-watch-7442173",
+      "id": "ptt-watch-454528",
       "model_id": "m-hay972js",
       "model_name": "XIAOMI 手環 9 PRO",
       "title": "[賣錶] Xiaomi 手環 9 Pro",
@@ -22,8 +22,69 @@
       ],
       "location": "桃園",
       "url": "https://www.ptt.cc/bbs/watch/M.1754756739.A.8F3.html",
-      "found_at": "2026-12-04T17:14:08+08:00",
+      "found_at": "2026-12-04T17:20:33+08:00",
       "is_all_time_low": true
+    },
+    {
+      "id": "ptt-watch-7712684",
+      "model_id": "m-c0385195",
+      "model_name": "REDMI WATCH 6 NFC",
+      "title": "[賣錶] REDMI Watch 6 NFC（已出售）",
+      "price_twd": 2100,
+      "original_price": null,
+      "currency_note": "PTT 二手",
+      "platform": "PTT watch",
+      "market": "secondhand",
+      "condition": "used",
+      "trust_level": "medium",
+      "trust_badges": [
+        "可面交",
+        "全新未拆"
+      ],
+      "location": "新北",
+      "url": "https://www.ptt.cc/bbs/watch/M.1791894418.A.1E8.html",
+      "found_at": "2026-12-04T17:20:33+08:00",
+      "is_all_time_low": true
+    },
+    {
+      "id": "pchome-DYAIDD-A900K0992",
+      "model_id": "m-c0385195",
+      "model_name": "REDMI WATCH 6 NFC",
+      "title": "REDMI Watch 6 NFC",
+      "price_twd": 2799,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": [
+        "大型直營",
+        "7天鑑賞期"
+      ],
+      "location": null,
+      "url": "https://24h.pchome.com.tw/prod/DYAIDD-A900K0992",
+      "found_at": "2026-12-04T17:20:33+08:00"
+    },
+    {
+      "id": "pchome-DYAIDD-A900K228U",
+      "model_id": "m-c0385195",
+      "model_name": "REDMI WATCH 6 NFC",
+      "title": "Watch 6 NFC",
+      "price_twd": 2899,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": [
+        "大型直營",
+        "7天鑑賞期"
+      ],
+      "location": null,
+      "url": "https://24h.pchome.com.tw/prod/DYAIDD-A900K228U",
+      "found_at": "2026-12-04T17:20:33+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP72",
@@ -43,28 +104,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-04T17:14:08+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "pchome-DCBR00-A900IR33I",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "Go Color 7 (Gen II) 彩色電子閱讀器 - 黑色",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-04T17:14:08+08:00",
+      "found_at": "2026-12-04T17:20:33+08:00",
       "is_all_time_low": true
     },
     {
@@ -85,7 +125,28 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-04T17:14:08+08:00",
+      "found_at": "2026-12-04T17:20:33+08:00",
+      "is_all_time_low": true
+    },
+    {
+      "id": "pchome-DCBR00-A900IR33I",
+      "model_id": "m-cdro6ljw",
+      "model_name": "文石 BOOX Go Color (Gen II) 7",
+      "title": "Go Color 7 (Gen II) 彩色電子閱讀器 - 黑色",
+      "price_twd": 8580,
+      "original_price": null,
+      "currency_note": "NT$",
+      "platform": "PChome 24h",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "high",
+      "trust_badges": [
+        "大型直營",
+        "7天鑑賞期"
+      ],
+      "location": null,
+      "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
+      "found_at": "2026-12-04T17:20:33+08:00",
       "is_all_time_low": true
     },
     {
@@ -106,7 +167,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-04T17:14:08+08:00",
+      "found_at": "2026-12-04T17:20:33+08:00",
       "is_all_time_low": true
     },
     {
@@ -127,7 +188,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-04T17:14:08+08:00"
+      "found_at": "2026-12-04T17:20:33+08:00"
     },
     {
       "id": "pchome-DSBE9M-A900JSP74",
@@ -147,7 +208,7 @@
       ],
       "location": null,
       "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-04T17:14:08+08:00"
+      "found_at": "2026-12-04T17:20:33+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-cdro6ljw",
@@ -166,7 +227,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/",
-      "found_at": "2026-12-04T17:14:08+08:00"
+      "found_at": "2026-12-04T17:20:33+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
@@ -185,7 +246,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/",
-      "found_at": "2026-12-04T17:14:08+08:00"
+      "found_at": "2026-12-04T17:20:33+08:00"
     }
   ]
 }
