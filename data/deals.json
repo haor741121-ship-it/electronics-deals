@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-07T10:33:24+08:00",
+  "last_updated": "2026-12-07T10:35:10+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
@@ -20,7 +20,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20Gen%20II%207",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
@@ -39,7 +39,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20Gen%20II%207&order=asc&sortBy=price",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-cdro6ljw",
@@ -58,7 +58,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20Gen%20II%207&searchType=2",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-hay972js",
@@ -77,7 +77,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-m08nim-m-hay972js",
@@ -96,7 +96,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&order=asc&sortBy=price",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-hay972js",
@@ -115,7 +115,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&searchType=2",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-c0385195",
@@ -134,7 +134,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/REDMI%20WATCH%206%20NFC",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-m08nim-m-c0385195",
@@ -153,7 +153,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=REDMI%20WATCH%206%20NFC&order=asc&sortBy=price",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-c0385195",
@@ -172,7 +172,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=REDMI%20WATCH%206%20NFC&searchType=2",
-      "found_at": "2026-12-07T10:33:24+08:00"
+      "found_at": "2026-12-07T10:35:10+08:00"
     }
   ]
 }
