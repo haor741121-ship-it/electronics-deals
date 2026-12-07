@@ -111,7 +111,7 @@ def build_query_variants(query: str) -> list[str]:
     return variants[:3]
 
 
-def fetch_pchome(model: dict) -> tuple[list[dict], int | None]:
+def fetch_pchome(model: dict, stats: dict) -> tuple[list[dict], int | None]:
     deals = []
     official_price = None
     base_query = normalize_query(model["name"])
@@ -127,6 +127,7 @@ def fetch_pchome(model: dict) -> tuple[list[dict], int | None]:
 
         try:
             data = json.loads(fetch_text(url))
+            stats["PChome 24h"]["ok"] = True
             prods = data.get("prods") or []
             for p in prods:
                 pid = p.get("Id")
@@ -181,11 +182,13 @@ def fetch_pchome(model: dict) -> tuple[list[dict], int | None]:
                     "found_at": NOW_ISO,
                 })
         except Exception as e:
+            stats["PChome 24h"]["errors"] += 1
             print(f"[WARN] PChome failed for {query}: {e}")
+    stats["PChome 24h"]["found"] += len(deals)
     return deals, official_price
 
 
-def fetch_yahoo_shopping(model: dict) -> tuple[list[dict], int | None]:
+def fetch_yahoo_shopping(model: dict, stats: dict) -> tuple[list[dict], int | None]:
     """Fetch public search listings from Yahoo Shopping Taiwan (graceful fallback if blocked)."""
     deals = []
     official_price = None
@@ -201,6 +204,7 @@ def fetch_yahoo_shopping(model: dict) -> tuple[list[dict], int | None]:
         url = f"https://tw.buy.yahoo.com/search/product?p={encoded}&sort=price_asc"
         try:
             body = fetch_text(url, timeout=10)
+            stats["Yahoo 購物中心"]["ok"] = True
             # Yahoo embeds product objects with ec_title / ec_price / ec_productid or JSON-LD ItemList
             items = re.findall(
                 r'"ec_productid"\s*:\s*"(\d+)".*?"ec_title"\s*:\s*"([^"]+)".*?"ec_price"\s*:\s*(\d+)',
@@ -258,11 +262,13 @@ def fetch_yahoo_shopping(model: dict) -> tuple[list[dict], int | None]:
                     "found_at": NOW_ISO,
                 })
         except Exception as e:
+            stats["Yahoo 購物中心"]["errors"] += 1
             print(f"[WARN] Yahoo Shopping failed for {query}: {e}")
+    stats["Yahoo 購物中心"]["found"] += len(deals)
     return deals, official_price
 
 
-def fetch_ruten(model: dict) -> list[dict]:
+def fetch_ruten(model: dict, stats: dict) -> list[dict]:
     """Fetch public search listings from Ruten Taiwan (graceful fallback if blocked)."""
     deals = []
     base_query = normalize_query(model["name"])
@@ -277,6 +283,7 @@ def fetch_ruten(model: dict) -> list[dict]:
         search_url = f"https://rtapi.ruten.com.tw/api/search/v3/index.php/core/prod?type=direct&sort=prc%2Fac&offset=1&limit=20&q={encoded}"
         try:
             s_data = json.loads(fetch_text(search_url, timeout=10, extra_headers={"Referer": "https://www.ruten.com.tw/"}))
+            stats["露天拍賣"]["ok"] = True
             rows = s_data.get("Rows") or []
             ids = [str(r.get("Id")) for r in rows if r.get("Id") and str(r.get("Id")) not in seen_ids][:15]
             if not ids:
@@ -327,7 +334,9 @@ def fetch_ruten(model: dict) -> list[dict]:
                     "found_at": NOW_ISO,
                 })
         except Exception as e:
+            stats["露天拍賣"]["errors"] += 1
             print(f"[WARN] Ruten failed for {query}: {e}")
+    stats["露天拍賣"]["found"] += len(deals)
     return deals
 
 
@@ -416,7 +425,7 @@ def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | No
     return price, badges, location, posted_at, is_expired
 
 
-def fetch_ptt_secondhand(model: dict) -> list[dict]:
+def fetch_ptt_secondhand(model: dict, stats: dict) -> list[dict]:
     deals = []
     if model.get("condition") == "new":
         return deals
@@ -449,6 +458,7 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
         search_url = f"https://www.ptt.cc/bbs/{board}/search?q={encoded}"
         try:
             body = fetch_text(search_url, extra_headers={"Cookie": "over18=1"})
+            stats["PTT 二手"]["ok"] = True
             for href, raw_title in link_re.findall(body):
                 if picked >= 5:
                     break
@@ -487,7 +497,9 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
                 })
                 picked += 1
         except Exception as e:
+            stats["PTT 二手"]["errors"] += 1
             print(f"[WARN] PTT {board} failed for {query}: {e}")
+    stats["PTT 二手"]["found"] += len(deals)
     return deals
 
 
@@ -750,23 +762,29 @@ def main():
     platforms = load_platforms()
     all_deals = []
     official_prices = {}
+    platform_stats = {
+        "PChome 24h": {"found": 0, "ok": False, "errors": 0},
+        "Yahoo 購物中心": {"found": 0, "ok": False, "errors": 0},
+        "露天拍賣": {"found": 0, "ok": False, "errors": 0},
+        "PTT 二手": {"found": 0, "ok": False, "errors": 0},
+    }
 
     for m in models:
         if m.get("enabled") is False:
             continue
         markets = m.get("markets") or ["tw_ecom", "secondhand", "overseas"]
         if "tw_ecom" in markets:
-            pc_deals, off_price = fetch_pchome(m)
+            pc_deals, off_price = fetch_pchome(m, platform_stats)
             all_deals.extend(pc_deals)
-            yh_deals, yh_off = fetch_yahoo_shopping(m)
+            yh_deals, yh_off = fetch_yahoo_shopping(m, platform_stats)
             all_deals.extend(yh_deals)
             best_off = min([p for p in [off_price, yh_off] if p is not None], default=None)
             if best_off:
                 official_prices[m["id"]] = best_off
         if "secondhand" in markets or "tw_ecom" in markets:
-            all_deals.extend(fetch_ruten(m))
+            all_deals.extend(fetch_ruten(m, platform_stats))
         if "secondhand" in markets:
-            all_deals.extend(fetch_ptt_secondhand(m))
+            all_deals.extend(fetch_ptt_secondhand(m, platform_stats))
         all_deals.extend(build_direct_lowprice_cards(m, platforms))
 
     # Deduplicate by URL
@@ -785,7 +803,8 @@ def main():
     output = {
         "last_updated": NOW_ISO,
         "update_source": "github_actions",
-        "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
+        "next_scheduled": "每日 08:17 與 20:17 (台灣時間)",
+        "platform_stats": platform_stats,
         "deals": deduped,
     }
 
