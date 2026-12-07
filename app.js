@@ -3,6 +3,7 @@ const STORAGE_LOCAL_WL_KEY = 'edeals_local_watchlist_v1';
 const STORAGE_LOCAL_PLAT_KEY = 'edeals_local_platforms_v1';
 const STORAGE_FAV_KEY = 'edeals_favorites_v1';
 const STORAGE_HIDDEN_KEY = 'edeals_hidden_v1';
+const STORAGE_PURCHASED_KEY = 'edeals_purchased_v1';
 
 function loadSet(key) {
   try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch { return new Set(); }
@@ -10,19 +11,25 @@ function loadSet(key) {
 function saveSet(key, set) {
   localStorage.setItem(key, JSON.stringify(Array.from(set)));
 }
+function loadJsonArr(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+}
 
 const state = {
   models: [],
   deals: [],
   platforms: [],
+  platformStats: null,
   history: {},
   lastUpdated: null,
   selectedModelId: 'all',
   ghConfig: loadGhConfig(),
   watchlistSha: null,
   platformsSha: null,
+  prefsSha: null,
   favorites: loadSet(STORAGE_FAV_KEY),
   hiddenDeals: loadSet(STORAGE_HIDDEN_KEY),
+  purchased: loadJsonArr(STORAGE_PURCHASED_KEY),
 };
 
 const MARKET_LABELS = {
@@ -49,6 +56,25 @@ function detectGhFromUrl() {
 }
 
 function loadGhConfig() {
+  // Support 1-tap mobile sync link (#sync=base64)
+  if (window.location.hash && window.location.hash.startsWith('#sync=')) {
+    try {
+      const encoded = window.location.hash.slice('#sync='.length);
+      const bin = atob(decodeURIComponent(encoded));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (parsed && parsed.owner && parsed.repo && parsed.token) {
+        localStorage.setItem(STORAGE_GH_KEY, JSON.stringify({
+          owner: parsed.owner,
+          repo: parsed.repo,
+          token: parsed.token,
+        }));
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        setTimeout(() => showToast('📱 已自動完成手機 GitHub 雲端同步設定！'), 300);
+      }
+    } catch {}
+  }
+
   const detected = detectGhFromUrl();
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_GH_KEY) || '{}');
@@ -200,6 +226,34 @@ async function fetchPlatformsFromGitHub() {
   return json;
 }
 
+async function fetchPrefsFromGitHub() {
+  const { sha, json } = await fetchFileFromGitHub('data/prefs.json');
+  state.prefsSha = sha;
+  return json;
+}
+
+async function persistPrefs(commitMsg) {
+  const payload = {
+    favorites: Array.from(state.favorites),
+    hidden: Array.from(state.hiddenDeals),
+    purchased: state.purchased,
+  };
+  saveSet(STORAGE_FAV_KEY, state.favorites);
+  saveSet(STORAGE_HIDDEN_KEY, state.hiddenDeals);
+  localStorage.setItem(STORAGE_PURCHASED_KEY, JSON.stringify(state.purchased));
+
+  if (isGhSynced()) {
+    try {
+      if (!state.prefsSha) {
+        try { await fetchPrefsFromGitHub(); } catch {}
+      }
+      state.prefsSha = await saveFileToGitHub('data/prefs.json', payload, state.prefsSha, commitMsg || 'Update prefs');
+    } catch (e) {
+      showToast('雲端同步偏好失敗：' + e.message);
+    }
+  }
+}
+
 async function persistPlatforms(newPlatforms, commitMsg) {
   state.platforms = newPlatforms;
   if (isGhSynced()) {
@@ -302,12 +356,34 @@ async function loadData() {
     if (isGhSynced()) {
       const { json: dealsData } = await fetchFileFromGitHub('data/deals.json');
       state.deals = Array.isArray(dealsData.deals) ? dealsData.deals : [];
+      state.platformStats = dealsData.platform_stats || null;
       state.lastUpdated = dealsData.last_updated || null;
     } else {
       const dealsRes = await fetch(`./data/deals.json${bust}`);
       const dealsData = await dealsRes.json();
       state.deals = Array.isArray(dealsData.deals) ? dealsData.deals : [];
+      state.platformStats = dealsData.platform_stats || null;
       state.lastUpdated = dealsData.last_updated || null;
+    }
+  } catch {}
+
+  try {
+    if (isGhSynced()) {
+      const prefs = await fetchPrefsFromGitHub();
+      state.favorites = new Set(Array.isArray(prefs.favorites) ? prefs.favorites : []);
+      state.hiddenDeals = new Set(Array.isArray(prefs.hidden) ? prefs.hidden : []);
+      state.purchased = Array.isArray(prefs.purchased) ? prefs.purchased : [];
+      saveSet(STORAGE_FAV_KEY, state.favorites);
+      saveSet(STORAGE_HIDDEN_KEY, state.hiddenDeals);
+      localStorage.setItem(STORAGE_PURCHASED_KEY, JSON.stringify(state.purchased));
+    } else {
+      const pRes = await fetch(`./data/prefs.json${bust}`);
+      if (pRes.ok) {
+        const prefs = await pRes.json();
+        if (!localStorage.getItem(STORAGE_FAV_KEY)) state.favorites = new Set(prefs.favorites || []);
+        if (!localStorage.getItem(STORAGE_HIDDEN_KEY)) state.hiddenDeals = new Set(prefs.hidden || []);
+        if (!localStorage.getItem(STORAGE_PURCHASED_KEY)) state.purchased = prefs.purchased || [];
+      }
     }
   } catch {}
 
@@ -436,6 +512,7 @@ function renderWatchlist() {
           </div>
           <div class="model-actions">
             ${hasChart ? `<button class="btn btn-sm btn-ghost" data-chart-model="${escapeHtml(m.id)}">📈 走勢</button>` : ''}
+            <button class="btn btn-sm btn-ghost" data-bought-model="${escapeHtml(m.id)}">✅ 已買到</button>
             <button class="btn btn-sm btn-ghost" data-edit-model="${escapeHtml(m.id)}">✏️ 編輯</button>
             <button class="btn btn-sm btn-ghost" data-toggle-model="${escapeHtml(m.id)}">${m.enabled !== false ? '暫停' : '啟用'}</button>
             <button class="btn btn-sm btn-danger-ghost" data-delete-model="${escapeHtml(m.id)}">刪除</button>
@@ -457,6 +534,39 @@ function renderWatchlist() {
 
   container.querySelectorAll('[data-edit-model]').forEach((btn) => {
     btn.addEventListener('click', () => openEditModal(btn.dataset.editModel));
+  });
+
+  container.querySelectorAll('[data-bought-model]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.boughtModel;
+      const m = state.models.find((x) => x.id === id);
+      if (!m) return;
+      const input = prompt(`恭喜入手「${m.name}」！\n請輸入實際入手價格（NT$）：`, m.target_price_twd || '');
+      if (input === null) return;
+      const boughtPrice = Number(String(input).replace(/[^\d]/g, ''));
+      if (!boughtPrice || isNaN(boughtPrice)) {
+        showToast('請輸入有效的數字金額');
+        return;
+      }
+      const hist = state.history[m.id];
+      const refOfficial = m.official_price_twd || hist?.official_price_twd || m.target_price_twd || boughtPrice;
+      const saved = Math.max(0, refOfficial - boughtPrice);
+
+      state.purchased.unshift({
+        id: 'buy-' + Math.random().toString(36).slice(2, 8),
+        name: m.name,
+        official_price_twd: refOfficial,
+        bought_price_twd: boughtPrice,
+        saved_twd: saved,
+        bought_at: new Date().toISOString().slice(0, 10),
+      });
+      await persistPrefs(`Mark purchased: ${m.name}`);
+
+      const updatedModels = state.models.filter((x) => x.id !== id);
+      if (state.selectedModelId === id) state.selectedModelId = 'all';
+      await persistModels(updatedModels, `Archive purchased model: ${m.name}`);
+      showToast(`🎉 已封存至「🏆 戰績」！省下 ${fmtPrice(saved)}`);
+    });
   });
 
   container.querySelectorAll('[data-chart-model]').forEach((btn) => {
@@ -717,29 +827,100 @@ function renderDeals() {
   }).join('');
 
   grid.querySelectorAll('[data-fav-url]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const url = btn.dataset.favUrl;
       if (state.favorites.has(url)) state.favorites.delete(url);
       else state.favorites.add(url);
-      saveSet(STORAGE_FAV_KEY, state.favorites);
       renderDeals();
+      await persistPrefs('Toggle favorite deal');
     });
   });
 
   grid.querySelectorAll('[data-hide-url]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       state.hiddenDeals.add(btn.dataset.hideUrl);
-      saveSet(STORAGE_HIDDEN_KEY, state.hiddenDeals);
-      showToast('已略過此商品（可隨時點「恢復已略過」）');
+      showToast('已略過此商品（已同步至雲端，可隨時恢復）');
       renderDeals();
+      await persistPrefs('Hide deal');
     });
   });
 }
 
+function renderPlatformHealth() {
+  const bar = document.getElementById('platformHealthBar');
+  if (!bar) return;
+  if (!state.platformStats) {
+    bar.classList.add('hidden');
+    return;
+  }
+  const entries = Object.entries(state.platformStats);
+  if (!entries.length) {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  bar.innerHTML = `<span style="font-weight:600;">📡 抓價來源狀態：</span>` + entries.map(([name, info]) => {
+    const isErr = !info.ok && info.errors > 0;
+    const cls = isErr ? 'err' : info.found > 0 ? 'ok' : 'warn';
+    const dot = isErr ? '🔴' : info.found > 0 ? '🟢' : '🟡';
+    const suffix = isErr ? '受阻' : `${info.found} 筆`;
+    return `<span class="health-chip ${cls}">${dot} ${escapeHtml(name)} (${suffix})</span>`;
+  }).join('');
+}
+
+function renderPurchasedModal() {
+  const sumEl = document.getElementById('purchasedSummary');
+  const listEl = document.getElementById('purchasedList');
+  const totalSaved = state.purchased.reduce((acc, x) => acc + (Number(x.saved_twd) || 0), 0);
+  const totalSpent = state.purchased.reduce((acc, x) => acc + (Number(x.bought_price_twd) || 0), 0);
+
+  sumEl.innerHTML = `
+    <div>已入手件數：<strong>${state.purchased.length} 件</strong></div>
+    <div>累計花費：<strong>${fmtPrice(totalSpent)}</strong></div>
+    <div>累計省下：<strong>${fmtPrice(totalSaved)}</strong></div>
+  `;
+
+  if (state.purchased.length === 0) {
+    listEl.innerHTML = `<div class="empty-state" style="padding:22px;">尚未有已買到紀錄。<br/>在追蹤型號卡片點「✅ 已買到」即可封存並統計省下金額！</div>`;
+    return;
+  }
+
+  listEl.innerHTML = state.purchased.map((p) => `
+    <div class="plat-row">
+      <div class="plat-info">
+        <div class="plat-name">${escapeHtml(p.name)} <span class="tag tag-deal">省 ${fmtPrice(p.saved_twd)}</span></div>
+        <div class="plat-url">入手價 ${fmtPrice(p.bought_price_twd)}（參考價 ${fmtPrice(p.official_price_twd)}）• ${escapeHtml(p.bought_at || '')}</div>
+      </div>
+      <div class="plat-actions">
+        <button class="btn btn-sm btn-danger-ghost" data-del-buy="${escapeHtml(p.id)}">刪除</button>
+      </div>
+    </div>
+  `).join('');
+
+  listEl.querySelectorAll('[data-del-buy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.delBuy;
+      state.purchased = state.purchased.filter((x) => x.id !== id);
+      renderPurchasedModal();
+      updatePurchasedBtnBadge();
+      await persistPrefs('Remove purchased record');
+    });
+  });
+}
+
+function updatePurchasedBtnBadge() {
+  const btn = document.getElementById('btnPurchased');
+  if (!btn) return;
+  const totalSaved = state.purchased.reduce((acc, x) => acc + (Number(x.saved_twd) || 0), 0);
+  btn.textContent = totalSaved > 0 ? `🏆 省 ${fmtPrice(totalSaved)}` : '🏆 戰績';
+}
+
 function renderAll() {
   renderWatchlist();
+  renderPlatformHealth();
   renderModelPills();
   renderDeals();
+  updatePurchasedBtnBadge();
 }
 
 function switchMobileTab(tab) {
@@ -1008,11 +1189,37 @@ document.getElementById('btnCloudRefresh').addEventListener('click', triggerClou
 document.getElementById('closeChartModal').addEventListener('click', () => document.getElementById('chartModal').classList.add('hidden'));
 document.querySelector('#chartModal .modal-backdrop').addEventListener('click', () => document.getElementById('chartModal').classList.add('hidden'));
 
-document.getElementById('btnRestoreHidden').addEventListener('click', () => {
+document.getElementById('btnCopySyncLink').addEventListener('click', async () => {
+  const cfg = {
+    owner: document.getElementById('ghOwner').value.trim(),
+    repo: document.getElementById('ghRepo').value.trim(),
+    token: document.getElementById('ghToken').value.trim(),
+  };
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
+    showToast('請先填好帳號、Repo 與 Token');
+    return;
+  }
+  const syncUrl = `${window.location.origin}${window.location.pathname}#sync=${encodeURIComponent(b64EncodeUtf8(JSON.stringify(cfg)))}`;
+  try {
+    await navigator.clipboard.writeText(syncUrl);
+    showToast('✅ 已複製手機快速同步連結！貼到手機瀏覽器打開即可 1 秒完成同步');
+  } catch {
+    prompt('請手動複製這串手機同步連結：', syncUrl);
+  }
+});
+
+document.getElementById('btnPurchased').addEventListener('click', () => {
+  renderPurchasedModal();
+  document.getElementById('purchasedModal').classList.remove('hidden');
+});
+document.getElementById('closePurchasedModal').addEventListener('click', () => document.getElementById('purchasedModal').classList.add('hidden'));
+document.querySelector('#purchasedModal .modal-backdrop').addEventListener('click', () => document.getElementById('purchasedModal').classList.add('hidden'));
+
+document.getElementById('btnRestoreHidden').addEventListener('click', async () => {
   state.hiddenDeals.clear();
-  saveSet(STORAGE_HIDDEN_KEY, state.hiddenDeals);
   showToast('已恢復所有略過的商品');
   renderDeals();
+  await persistPrefs('Restore all hidden deals');
 });
 
 ['searchInput', 'marketFilter', 'conditionFilter', 'sortSelect', 'onlyTrusted', 'onlyFav'].forEach((id) => {

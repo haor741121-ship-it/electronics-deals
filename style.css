@@ -211,6 +211,24 @@ body {
 .direct-card-plat { font-size: 0.86rem; font-weight: 700; }
 .direct-card-model { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .direct-card-arrow { color: #60a5fa; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+
+.health-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 14px; padding: 8px 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  font-size: 0.78rem; color: var(--text-muted);
+}
+.health-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--bg); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); }
+.health-chip.ok { color: #86efac; border-color: rgba(16,185,129,0.35); }
+.health-chip.warn { color: #fde68a; border-color: rgba(245,158,11,0.35); }
+.health-chip.err { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+
+.purchased-summary {
+  background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; font-size: 0.9rem;
+}
+.purchased-summary strong { color: #34d399; font-size: 1.05rem; }
 .deal-link { text-decoration: none; background: var(--primary); color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; }
 .deal-link:hover { background: var(--primary-hover); }
 .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted); }
