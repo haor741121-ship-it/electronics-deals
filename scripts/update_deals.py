@@ -80,62 +80,108 @@ def matches_model_exclude(title: str, model: dict) -> bool:
     return False
 
 
-def fetch_pchome(model: dict) -> list[dict]:
+BRAND_ALIASES = [
+    ("xiaomi", "小米"),
+    ("boox", "文石"),
+    ("sony", "索尼"),
+    ("apple", "蘋果"),
+    ("samsung", "三星"),
+    ("asus", "華碩"),
+    ("acer", "宏碁"),
+    ("lenovo", "聯想"),
+    ("nintendo", "任天堂"),
+    ("logitech", "羅技"),
+    ("dyson", "戴森"),
+]
+
+
+def build_query_variants(query: str) -> list[str]:
+    variants = [query]
+    low = query.lower()
+    for en, zh in BRAND_ALIASES:
+        if en in low and zh not in query:
+            alt = re.sub(re.escape(en), zh, query, flags=re.I).strip()
+            if alt not in variants:
+                variants.append(alt)
+        elif zh in query and en not in low:
+            alt = query.replace(zh, en).strip()
+            if alt not in variants:
+                variants.append(alt)
+    return variants[:3]
+
+
+def fetch_pchome(model: dict) -> tuple[list[dict], int | None]:
     deals = []
-    query = normalize_query(model["name"])
+    official_price = None
+    base_query = normalize_query(model["name"])
     min_price = get_min_reasonable_price(model)
-    encoded = urllib.parse.quote(query)
-    url = f"https://ecshweb.pchome.com.tw/search/v3.3/all/results?q={encoded}&page=1&sort=prc/ac"
+    max_price = model.get("target_price_twd")
+    seen_ids = set()
 
-    try:
-        data = json.loads(fetch_text(url))
-        prods = data.get("prods") or []
-        picked = 0
-        for p in prods:
-            if picked >= 6:
-                break
-            price = int(p.get("price") or 0)
-            title = (p.get("name") or "").strip()
-            if price < min_price or not title:
-                continue
-            if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
-                continue
-            cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
-            if model.get("condition") == "new" and cond != "new":
-                continue
-            if model.get("condition") == "used" and cond == "new":
-                continue
+    for query in build_query_variants(base_query):
+        if len(deals) >= 6 and official_price is not None:
+            break
+        encoded = urllib.parse.quote(query)
+        url = f"https://ecshweb.pchome.com.tw/search/v3.3/all/results?q={encoded}&page=1&sort=prc/ac"
 
-            orig = p.get("originPrice")
-            orig_price = int(orig) if orig and int(orig) > price else None
+        try:
+            data = json.loads(fetch_text(url))
+            prods = data.get("prods") or []
+            for p in prods:
+                pid = p.get("Id")
+                if not pid or pid in seen_ids:
+                    continue
+                price = int(p.get("price") or 0)
+                title = (p.get("name") or "").strip()
+                if price < min_price or not title:
+                    continue
+                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                    continue
+                cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
+                # Record lowest brand-new official retail price BEFORE max_price filtering
+                if cond == "new" and official_price is None:
+                    official_price = price
 
-            trust_badges = ["大型直營", "7天鑑賞期"]
-            if re.search(r"公司貨|原廠|保固", title):
-                trust_badges.append("原廠保固")
-            if cond == "refurbished":
-                trust_badges.append("官方福利品")
+                if len(deals) >= 6:
+                    continue
+                if max_price is not None and price > int(max_price):
+                    continue
+                if model.get("condition") == "new" and cond != "new":
+                    continue
+                if model.get("condition") == "used" and cond == "new":
+                    continue
 
-            deals.append({
-                "id": f"pchome-{p.get('Id')}",
-                "model_id": model["id"],
-                "model_name": model["name"],
-                "title": title,
-                "price_twd": price,
-                "original_price": orig_price,
-                "currency_note": "NT$",
-                "platform": "PChome 24h",
-                "market": "tw_ecom",
-                "condition": cond,
-                "trust_level": "high",
-                "trust_badges": trust_badges,
-                "location": None,
-                "url": f"https://24h.pchome.com.tw/prod/{p.get('Id')}",
-                "found_at": NOW_ISO,
-            })
-            picked += 1
-    except Exception as e:
-        print(f"[WARN] PChome failed for {query}: {e}")
-    return deals
+                orig = p.get("originPrice")
+                orig_price = int(orig) if orig and int(orig) > price else None
+
+                trust_badges = ["大型直營", "7天鑑賞期"]
+                if re.search(r"公司貨|原廠|保固", title):
+                    trust_badges.append("原廠保固")
+                if cond == "refurbished":
+                    trust_badges.append("官方福利品")
+
+                seen_ids.add(pid)
+                deals.append({
+                    "id": f"pchome-{pid}",
+                    "model_id": model["id"],
+                    "model_name": model["name"],
+                    "title": title,
+                    "price_twd": price,
+                    "original_price": orig_price,
+                    "currency_note": "NT$",
+                    "platform": "PChome 24h",
+                    "market": "tw_ecom",
+                    "condition": cond,
+                    "trust_level": "high",
+                    "trust_badges": trust_badges,
+                    "location": None,
+                    "posted_at": None,
+                    "url": f"https://24h.pchome.com.tw/prod/{pid}",
+                    "found_at": NOW_ISO,
+                })
+        except Exception as e:
+            print(f"[WARN] PChome failed for {query}: {e}")
+    return deals, official_price
 
 
 def extract_ptt_price(text: str) -> int | None:
@@ -154,13 +200,46 @@ def extract_ptt_price(text: str) -> int | None:
     return None
 
 
-def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | None, list[str], str | None]:
+def parse_ptt_url_datetime(post_url: str) -> datetime | None:
+    m = re.search(r"/M\.(\d{9,11})\.A\.", post_url)
+    if m:
+        try:
+            return datetime.fromtimestamp(int(m.group(1)), tz=TW_TZ)
+        except Exception:
+            return None
+    return None
+
+
+def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | None, list[str], str | None, str | None, bool]:
     badges = []
     location = None
+    posted_at = None
+    is_expired = False
     price = extract_ptt_price(fallback_title)
+
+    # 1. Exact timestamp directly from PTT URL (100% reliable)
+    url_dt = parse_ptt_url_datetime(post_url)
+    if url_dt is not None:
+        age_days = (datetime.now(TW_TZ) - url_dt).days
+        if age_days > 30:
+            return None, [], None, url_dt.strftime("%Y/%m/%d"), True
+        posted_at = url_dt.strftime("%m/%d")
 
     try:
         body_html = fetch_text(post_url, timeout=8, extra_headers={"Cookie": "over18=1"})
+        # Fallback timestamp from HTML if URL didn't match
+        if url_dt is None:
+            time_m = re.search(r'article-meta-tag">時間</span>\s*<span class="article-meta-value">([^<]+)</span>', body_html)
+            if time_m:
+                raw_time = re.sub(r"\s+", " ", time_m.group(1).strip())
+                try:
+                    post_dt = datetime.strptime(raw_time, "%a %b %d %H:%M:%S %Y").replace(tzinfo=TW_TZ)
+                    if (datetime.now(TW_TZ) - post_dt).days > 30:
+                        return None, [], None, post_dt.strftime("%Y/%m/%d"), True
+                    posted_at = post_dt.strftime("%m/%d")
+                except Exception:
+                    pass
+
         # Strip HTML tags for text inspection
         plain = re.sub(r"<[^>]+>", " ", body_html)
         plain = html.unescape(re.sub(r"\s+", " ", plain))
@@ -187,7 +266,7 @@ def parse_ptt_post_details(post_url: str, fallback_title: str) -> tuple[int | No
     except Exception:
         pass
 
-    return price, badges, location
+    return price, badges, location, posted_at, is_expired
 
 
 def fetch_ptt_secondhand(model: dict) -> list[dict]:
@@ -197,6 +276,7 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
 
     query = normalize_query(model["name"])
     min_price = get_min_reasonable_price(model)
+    max_price = model.get("target_price_twd")
     cat = model.get("category", "")
     boards = ["HardwareSale", "MacShop", "mobilesales", "Headphone", "DC_SALE", "Gamesale"]
     if "顯示卡" in cat or "PC" in cat:
@@ -232,8 +312,12 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
                     continue
 
                 post_url = f"https://www.ptt.cc{href}"
-                price, trust_badges, location = parse_ptt_post_details(post_url, title)
+                price, trust_badges, location, posted_at, is_expired = parse_ptt_post_details(post_url, title)
+                if is_expired:
+                    continue
                 if price is not None and price < min_price:
+                    continue
+                if price is not None and max_price is not None and price > int(max_price):
                     continue
 
                 deals.append({
@@ -250,6 +334,7 @@ def fetch_ptt_secondhand(model: dict) -> list[dict]:
                     "trust_level": "medium",
                     "trust_badges": trust_badges,
                     "location": location,
+                    "posted_at": posted_at,
                     "url": post_url,
                     "found_at": NOW_ISO,
                 })
@@ -287,9 +372,27 @@ def build_direct_lowprice_cards(model: dict, platforms: list[dict]) -> list[dict
         if model_cond == "used" and p_cond == "new" and p_market != "secondhand":
             continue
 
-        tpl = plat.get("url_template", "")
+        tpl = (plat.get("url_template") or "").strip()
         if not tpl:
             continue
+        if "{q}" not in tpl:
+            low_tpl = tpl.lower()
+            if "shopee.tw" in low_tpl:
+                tpl = "https://shopee.tw/search?keyword={q}&order=asc&sortBy=price"
+            elif "carousell.com" in low_tpl:
+                tpl = "https://tw.carousell.com/search/{q}"
+            elif "ruten.com.tw" in low_tpl:
+                tpl = "https://www.ruten.com.tw/find/?q={q}&sort=prc%2Fac"
+            elif "momoshop.com.tw" in low_tpl:
+                tpl = "https://www.momoshop.com.tw/search/searchShop.jsp?keyword={q}&searchType=2"
+            elif "books.com.tw" in low_tpl:
+                tpl = "https://search.books.com.tw/search/query/key/{q}/sort/5"
+            elif "buy.yahoo.com" in low_tpl:
+                tpl = "https://tw.buy.yahoo.com/search/product?p={q}&sort=price_asc"
+            elif "rakuten.com.tw" in low_tpl:
+                tpl = "https://www.rakuten.com.tw/search/{q}/?s=2"
+            elif "biggo.com.tw" in low_tpl:
+                tpl = "https://biggo.com.tw/s/{q}/?sort=lp"
         url = tpl.replace("{q}", q) if "{q}" in tpl else tpl
 
         cards.append({
@@ -312,7 +415,7 @@ def build_direct_lowprice_cards(model: dict, platforms: list[dict]) -> list[dict
     return cards
 
 
-def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> tuple[dict, list[dict]]:
+def flag_anomalies_and_update_history(models: list[dict], deals: list[dict], official_prices: dict) -> tuple[dict, list[dict]]:
     history = {"models": {}, "notified": {}}
     if HISTORY_PATH.exists():
         try:
@@ -328,6 +431,20 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> 
 
     for m in models:
         mid = m["id"]
+        entry = history["models"].get(mid) or {
+            "name": m["name"],
+            "official_price_twd": None,
+            "all_time_low_twd": None,
+            "all_time_low_at": None,
+            "previous_low_twd": None,
+            "last_low_twd": None,
+            "snapshots": [],
+        }
+        entry["name"] = m["name"]
+        if official_prices.get(mid):
+            entry["official_price_twd"] = official_prices[mid]
+        history["models"][mid] = entry
+
         m_deals = [d for d in deals if d["model_id"] == mid and d.get("price_twd") is not None]
         if not m_deals:
             continue
@@ -350,20 +467,10 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> 
             continue
 
         current_low = min(safe_prices)
-        entry = history["models"].get(mid) or {
-            "name": m["name"],
-            "all_time_low_twd": None,
-            "all_time_low_at": None,
-            "previous_low_twd": None,
-            "last_low_twd": None,
-            "snapshots": [],
-        }
-
         prev_low = entry.get("last_low_twd")
         prev_atl = entry.get("all_time_low_twd")
         is_new_atl = prev_atl is None or current_low <= prev_atl
 
-        entry["name"] = m["name"]
         entry["previous_low_twd"] = prev_low
         entry["last_low_twd"] = current_low
         if is_new_atl:
@@ -412,17 +519,15 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict]) -> 
     return history, alerts
 
 
-def send_notifications(alerts: list[dict]):
+def send_notifications(alerts: list[dict], models: list[dict], history: dict):
     test_mode = os.environ.get("TEST_NOTIFY", "").lower() == "true"
-    if not alerts and not test_mode:
-        return
 
     if alerts:
         # Keep top 8 cheapest alerts to avoid spam
         alerts.sort(key=lambda x: x["price_twd"])
         top_alerts = alerts[:8]
 
-        lines = ["⚡ 便宜電子產品追蹤通知（低於預算 / 歷史新低）\n"]
+        lines = [f"⚡ 便宜電子產品追蹤通知（{NOW_ISO[5:16].replace('T', ' ')}）\n"]
         for a in top_alerts:
             badges = " / ".join(a["trust_badges"][:3])
             atl_tag = " 🏆歷史新低" if a["is_all_time_low"] else ""
@@ -433,19 +538,39 @@ def send_notifications(alerts: list[dict]):
             )
         message = "\n".join(lines)
     else:
-        message = f"✅ 測試成功！你的「便宜電子產品追蹤看板」已正式串接推播通知（測試時間：{NOW_ISO}）。之後只要出現低於預算或歷史新低商品就會自動通知你！"
+        active_models = [m for m in models if m.get("enabled") is not False]
+        header = (
+            f"✅ 測試成功！便宜3C看板已正式串接（{NOW_ISO[5:16].replace('T', ' ')}）"
+            if test_mode
+            else f"📋 便宜3C看板定時更新回報（{NOW_ISO[5:16].replace('T', ' ')}）"
+        )
+        lines = [header, f"本次掃描 {len(active_models)} 個追蹤型號，目前暫無新的低於預算商品："]
+        hist_models = history.get("models") or {}
+        for m in active_models[:10]:
+            h = hist_models.get(m["id"]) or {}
+            budget = f"預算 ≤ NT${int(m['target_price_twd']):,}" if m.get("target_price_twd") else "不限預算"
+            off = m.get("official_price_twd") or h.get("official_price_twd")
+            off_str = f"｜直營參考價 NT${int(off):,}" if off else ""
+            lines.append(f"• {m['name']}（{budget}{off_str}）")
+        message = "\n".join(lines)
 
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-    if not discord_url and test_mode:
+    if not discord_url:
         print("[WARN] DISCORD_WEBHOOK_URL secret is empty or not set!")
-    if discord_url:
+    else:
         try:
             payload = json.dumps({"content": message[:1950]}).encode("utf-8")
             req = urllib.request.Request(
-                discord_url, data=payload, headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}
+                discord_url,
+                data=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "User-Agent": "DiscordBot (https://github.com, 1.0)",
+                },
             )
-            urllib.request.urlopen(req, timeout=10)
-            print("[INFO] Sent Discord notification.")
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                print(f"[INFO] Sent Discord notification (HTTP {resp.status}).")
         except Exception as e:
             print(f"[WARN] Discord notification failed: {e}")
 
@@ -475,13 +600,17 @@ def main():
     models = wl.get("models") or []
     platforms = load_platforms()
     all_deals = []
+    official_prices = {}
 
     for m in models:
         if m.get("enabled") is False:
             continue
         markets = m.get("markets") or ["tw_ecom", "secondhand", "overseas"]
         if "tw_ecom" in markets:
-            all_deals.extend(fetch_pchome(m))
+            pc_deals, off_price = fetch_pchome(m)
+            all_deals.extend(pc_deals)
+            if off_price:
+                official_prices[m["id"]] = off_price
         if "secondhand" in markets:
             all_deals.extend(fetch_ptt_secondhand(m))
         all_deals.extend(build_direct_lowprice_cards(m, platforms))
@@ -494,7 +623,7 @@ def main():
             seen.add(d["url"])
             deduped.append(d)
 
-    history, alerts = flag_anomalies_and_update_history(models, deduped)
+    history, alerts = flag_anomalies_and_update_history(models, deduped, official_prices)
 
     # Sort: items with numeric price first (cheapest first), then link cards
     deduped.sort(key=lambda x: (x["price_twd"] is None, x["price_twd"] or 10**9))
@@ -510,7 +639,7 @@ def main():
     HISTORY_PATH.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Saved {len(deduped)} deals and updated history at {NOW_ISO}")
 
-    send_notifications(alerts)
+    send_notifications(alerts, models, history)
 
 
 if __name__ == "__main__":
