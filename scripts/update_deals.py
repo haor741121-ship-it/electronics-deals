@@ -80,6 +80,30 @@ def matches_model_exclude(title: str, model: dict) -> bool:
     return False
 
 
+CORE_TIER_WORDS = {"pro", "ultra", "super", "ti", "max", "mini", "plus", "air", "oled", "lite", "se", "nfc"}
+
+
+def matches_model_core_tokens(title: str, model: dict) -> bool:
+    """Require key version numbers and tier words (e.g. 9, 6, pro, ultra) from model name to appear in title."""
+    norm_model = normalize_query(model["name"]).lower()
+    norm_title = normalize_query(title).lower()
+
+    # Check numeric version tokens (e.g. "9", "6", "4070")
+    nums = set(re.findall(r"(?<![a-z0-9])\d+(?![a-z0-9])", norm_model))
+    for n in nums:
+        # Ignore standalone single-digit screen sizes like "7" only if model has other specific numbers? Keep strict for version accuracy
+        if not re.search(rf"(?<!\d){re.escape(n)}(?!\d)", norm_title):
+            return False
+
+    # Check key tier words (pro, ultra, super, ti, max, etc.)
+    words = set(re.findall(r"[a-z]+", norm_model))
+    for tw in words & CORE_TIER_WORDS:
+        if tw not in norm_title:
+            return False
+
+    return True
+
+
 BRAND_ALIASES = [
     ("xiaomi", "小米"),
     ("redmi", "紅米"),
@@ -137,7 +161,7 @@ def fetch_pchome(model: dict, stats: dict) -> tuple[list[dict], int | None]:
                 title = (p.get("name") or "").strip()
                 if price < min_price or not title:
                     continue
-                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model) or not matches_model_core_tokens(title, model):
                     continue
                 cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
                 # Record lowest brand-new official retail price BEFORE max_price filtering
@@ -228,7 +252,7 @@ def fetch_yahoo_shopping(model: dict, stats: dict) -> tuple[list[dict], int | No
                 price = int(raw_price)
                 if price < min_price or not title:
                     continue
-                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model) or not matches_model_core_tokens(title, model):
                     continue
                 cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
                 if cond == "new" and official_price is None:
@@ -305,7 +329,7 @@ def fetch_ruten(model: dict, stats: dict) -> list[dict]:
                     continue
                 if max_price is not None and price > int(max_price):
                     continue
-                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model) or not matches_model_core_tokens(title, model):
                     continue
                 is_used = bool(re.search(r"二手|福利品|拆封|展示|9成新|九成新|近全新", title))
                 cond = "used" if is_used else "new"
@@ -465,7 +489,7 @@ def fetch_ptt_secondhand(model: dict, stats: dict) -> list[dict]:
                 title = html.unescape(raw_title).strip()
                 if not re.search(r"\[賣|\[出售|\[販售", title):
                     continue
-                if re.search(r"售出|已售|徵", title) or EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                if re.search(r"售出|已售|徵", title) or EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model) or not matches_model_core_tokens(title, model):
                     continue
 
                 post_url = f"https://www.ptt.cc{href}"
@@ -720,7 +744,50 @@ def send_notifications(alerts: list[dict], models: list[dict], history: dict):
         print("[WARN] DISCORD_WEBHOOK_URL secret is empty or not set!")
     else:
         try:
-            payload = json.dumps({"content": message[:1950]}).encode("utf-8")
+            embeds = []
+            if alerts:
+                for a in alerts[:6]:
+                    badges = " • ".join(a["trust_badges"][:4]) or "一般賣場"
+                    is_atl = a.get("is_all_time_low", False)
+                    color = 0xFACC15 if is_atl else 0x10B981
+                    prefix = "🏆 [歷史新低] " if is_atl else "🔥 [低於預算] "
+                    budget_txt = f"NT${int(a['target_price_twd']):,}" if a.get("target_price_twd") else "不限"
+                    embeds.append({
+                        "title": f"{prefix}{a['model_name']} — NT${a['price_twd']:,}",
+                        "url": a["url"],
+                        "description": a["title"][:120],
+                        "color": color,
+                        "fields": [
+                            {"name": "💰 價格", "value": f"**NT${a['price_twd']:,}**", "inline": True},
+                            {"name": "🎯 目標預算", "value": budget_txt, "inline": True},
+                            {"name": "🛒 平台", "value": a["platform"], "inline": True},
+                            {"name": "🛡️ 保障資訊", "value": badges, "inline": False},
+                        ],
+                        "footer": {"text": f"便宜3C看板 • {NOW_ISO[5:16].replace('T', ' ')}"},
+                    })
+                discord_payload = {
+                    "content": f"⚡ 發現 **{len(alerts)}** 筆符合條件的低價電子產品！",
+                    "embeds": embeds,
+                }
+            else:
+                active_models = [m for m in models if m.get("enabled") is not False]
+                hist_models = history.get("models") or {}
+                desc_lines = []
+                for m in active_models[:12]:
+                    h = hist_models.get(m["id"]) or {}
+                    budget = f"預算 ≤ NT${int(m['target_price_twd']):,}" if m.get("target_price_twd") else "不限預算"
+                    off = m.get("official_price_twd") or h.get("official_price_twd")
+                    off_str = f"｜直營參考價 NT${int(off):,}" if off else ""
+                    desc_lines.append(f"• **{m['name']}**（{budget}{off_str}）")
+                embeds.append({
+                    "title": "✅ 測試成功！便宜3C看板推播正常" if test_mode else "📋 便宜3C看板定時更新回報",
+                    "description": f"本次掃描 **{len(active_models)}** 個追蹤型號，目前暫無新的低於預算商品：\n\n" + ("\n".join(desc_lines) or "尚無啟用型號"),
+                    "color": 0x3B82F6,
+                    "footer": {"text": f"台灣時間 {NOW_ISO[5:16].replace('T', ' ')} • 下次自動更新：08:17 / 20:17"},
+                })
+                discord_payload = {"embeds": embeds}
+
+            payload = json.dumps(discord_payload).encode("utf-8")
             req = urllib.request.Request(
                 discord_url,
                 data=payload,
@@ -731,7 +798,7 @@ def send_notifications(alerts: list[dict], models: list[dict], history: dict):
                 },
             )
             with urllib.request.urlopen(req, timeout=10) as resp:
-                print(f"[INFO] Sent Discord notification (HTTP {resp.status}).")
+                print(f"[INFO] Sent Discord embed notification (HTTP {resp.status}).")
         except Exception as e:
             print(f"[WARN] Discord notification failed: {e}")
 
