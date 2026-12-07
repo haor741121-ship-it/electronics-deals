@@ -3,7 +3,7 @@
     "m-cdro6ljw": {
       "name": "文石 BOOX Go Color (Gen II) 7",
       "all_time_low_twd": 8580,
-      "all_time_low_at": "2026-12-06T20:54:14+08:00",
+      "all_time_low_at": "2026-12-07T08:03:28+08:00",
       "previous_low_twd": 8580,
       "last_low_twd": 8580,
       "snapshots": [
@@ -102,6 +102,10 @@
         {
           "date": "2026-12-06T20:54",
           "min_price_twd": 8580
+        },
+        {
+          "date": "2026-12-07T08:03",
+          "min_price_twd": 8580
         }
       ]
     },
@@ -129,7 +133,7 @@
     "m-hay972js": {
       "name": "XIAOMI 手環 9 PRO",
       "all_time_low_twd": 1700,
-      "all_time_low_at": "2026-12-06T20:54:14+08:00",
+      "all_time_low_at": "2026-12-07T08:03:28+08:00",
       "previous_low_twd": 1700,
       "last_low_twd": 1700,
       "snapshots": [
@@ -216,13 +220,17 @@
         {
           "date": "2026-12-06T20:54",
           "min_price_twd": 1700
+        },
+        {
+          "date": "2026-12-07T08:03",
+          "min_price_twd": 1700
         }
       ]
     },
     "m-c0385195": {
       "name": "REDMI WATCH 6 NFC",
       "all_time_low_twd": 2100,
-      "all_time_low_at": "2026-12-06T20:54:14+08:00",
+      "all_time_low_at": "2026-12-07T08:03:28+08:00",
       "previous_low_twd": 2100,
       "last_low_twd": 2100,
       "snapshots": [
@@ -260,6 +268,10 @@
         },
         {
           "date": "2026-12-06T20:54",
+          "min_price_twd": 2100
+        },
+        {
+          "date": "2026-12-07T08:03",
           "min_price_twd": 2100
         }
       ]
