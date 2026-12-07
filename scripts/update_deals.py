@@ -82,6 +82,7 @@ def matches_model_exclude(title: str, model: dict) -> bool:
 
 BRAND_ALIASES = [
     ("xiaomi", "小米"),
+    ("redmi", "紅米"),
     ("boox", "文石"),
     ("sony", "索尼"),
     ("apple", "蘋果"),
@@ -182,6 +183,152 @@ def fetch_pchome(model: dict) -> tuple[list[dict], int | None]:
         except Exception as e:
             print(f"[WARN] PChome failed for {query}: {e}")
     return deals, official_price
+
+
+def fetch_yahoo_shopping(model: dict) -> tuple[list[dict], int | None]:
+    """Fetch public search listings from Yahoo Shopping Taiwan (graceful fallback if blocked)."""
+    deals = []
+    official_price = None
+    base_query = normalize_query(model["name"])
+    min_price = get_min_reasonable_price(model)
+    max_price = model.get("target_price_twd")
+    seen_urls = set()
+
+    for query in build_query_variants(base_query):
+        if len(deals) >= 5 and official_price is not None:
+            break
+        encoded = urllib.parse.quote(query)
+        url = f"https://tw.buy.yahoo.com/search/product?p={encoded}&sort=price_asc"
+        try:
+            body = fetch_text(url, timeout=10)
+            # Yahoo embeds product objects with ec_title / ec_price / ec_productid or JSON-LD ItemList
+            items = re.findall(
+                r'"ec_productid"\s*:\s*"(\d+)".*?"ec_title"\s*:\s*"([^"]+)".*?"ec_price"\s*:\s*(\d+)',
+                body,
+            )
+            if not items:
+                items = re.findall(
+                    r'"ec_title"\s*:\s*"([^"]+)".*?"ec_price"\s*:\s*(\d+).*?"ec_productid"\s*:\s*"(\d+)"',
+                    body,
+                )
+                items = [(pid, t, pr) for (t, pr, pid) in items]
+
+            for pid, raw_title, raw_price in items:
+                prod_url = f"https://tw.buy.yahoo.com/gdsale/gdsale.asp?gdid={pid}"
+                if prod_url in seen_urls:
+                    continue
+                try:
+                    title = json.loads(f'"{raw_title}"').strip()
+                except Exception:
+                    title = raw_title.strip()
+                price = int(raw_price)
+                if price < min_price or not title:
+                    continue
+                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                    continue
+                cond = "refurbished" if re.search(r"福利品|拆封|二手|展示|整新", title) else "new"
+                if cond == "new" and official_price is None:
+                    official_price = price
+                if len(deals) >= 5:
+                    continue
+                if max_price is not None and price > int(max_price):
+                    continue
+                if model.get("condition") == "new" and cond != "new":
+                    continue
+                if model.get("condition") == "used" and cond == "new":
+                    continue
+
+                seen_urls.add(prod_url)
+                deals.append({
+                    "id": f"yahoo-{pid}",
+                    "model_id": model["id"],
+                    "model_name": model["name"],
+                    "title": title,
+                    "price_twd": price,
+                    "original_price": None,
+                    "currency_note": "NT$",
+                    "platform": "Yahoo 購物中心",
+                    "market": "tw_ecom",
+                    "condition": cond,
+                    "trust_level": "high",
+                    "trust_badges": ["大型直營", "7天鑑賞期"],
+                    "location": None,
+                    "posted_at": None,
+                    "url": prod_url,
+                    "found_at": NOW_ISO,
+                })
+        except Exception as e:
+            print(f"[WARN] Yahoo Shopping failed for {query}: {e}")
+    return deals, official_price
+
+
+def fetch_ruten(model: dict) -> list[dict]:
+    """Fetch public search listings from Ruten Taiwan (graceful fallback if blocked)."""
+    deals = []
+    base_query = normalize_query(model["name"])
+    min_price = get_min_reasonable_price(model)
+    max_price = model.get("target_price_twd")
+    seen_ids = set()
+
+    for query in build_query_variants(base_query):
+        if len(deals) >= 5:
+            break
+        encoded = urllib.parse.quote(query)
+        search_url = f"https://rtapi.ruten.com.tw/api/search/v3/index.php/core/prod?type=direct&sort=prc%2Fac&offset=1&limit=20&q={encoded}"
+        try:
+            s_data = json.loads(fetch_text(search_url, timeout=10, extra_headers={"Referer": "https://www.ruten.com.tw/"}))
+            rows = s_data.get("Rows") or []
+            ids = [str(r.get("Id")) for r in rows if r.get("Id") and str(r.get("Id")) not in seen_ids][:15]
+            if not ids:
+                continue
+            detail_url = f"https://rtapi.ruten.com.tw/api/prod/v2/index.php/prod?id={','.join(ids)}"
+            prods = json.loads(fetch_text(detail_url, timeout=10, extra_headers={"Referer": "https://www.ruten.com.tw/"}))
+            if not isinstance(prods, list):
+                continue
+            for p in prods:
+                if len(deals) >= 5:
+                    break
+                pid = str(p.get("Id") or "")
+                title = (p.get("Name") or "").strip()
+                pr_range = p.get("PriceRange") or []
+                if not pid or not title or not pr_range:
+                    continue
+                price = int(pr_range[0])
+                if price < min_price:
+                    continue
+                if max_price is not None and price > int(max_price):
+                    continue
+                if EXCLUDE_PATTERN.search(title) or matches_model_exclude(title, model):
+                    continue
+                is_used = bool(re.search(r"二手|福利品|拆封|展示|9成新|九成新|近全新", title))
+                cond = "used" if is_used else "new"
+                if model.get("condition") == "new" and cond != "new":
+                    continue
+                if model.get("condition") == "used" and cond == "new":
+                    continue
+
+                seen_ids.add(pid)
+                deals.append({
+                    "id": f"ruten-{pid}",
+                    "model_id": model["id"],
+                    "model_name": model["name"],
+                    "title": title,
+                    "price_twd": price,
+                    "original_price": None,
+                    "currency_note": "NT$",
+                    "platform": "露天拍賣",
+                    "market": "secondhand" if is_used else "tw_ecom",
+                    "condition": cond,
+                    "trust_level": "medium",
+                    "trust_badges": ["露天賣家"],
+                    "location": None,
+                    "posted_at": None,
+                    "url": f"https://www.ruten.com.tw/item/show?{pid}",
+                    "found_at": NOW_ISO,
+                })
+        except Exception as e:
+            print(f"[WARN] Ruten failed for {query}: {e}")
+    return deals
 
 
 def extract_ptt_price(text: str) -> int | None:
@@ -393,6 +540,8 @@ def build_direct_lowprice_cards(model: dict, platforms: list[dict]) -> list[dict
                 tpl = "https://www.rakuten.com.tw/search/{q}/?s=2"
             elif "biggo.com.tw" in low_tpl:
                 tpl = "https://biggo.com.tw/s/{q}/?sort=lp"
+            elif "taobao.com" in low_tpl:
+                tpl = "https://s.taobao.com/search?q={q}&sort=price-asc"
         url = tpl.replace("{q}", q) if "{q}" in tpl else tpl
 
         cards.append({
@@ -609,8 +758,13 @@ def main():
         if "tw_ecom" in markets:
             pc_deals, off_price = fetch_pchome(m)
             all_deals.extend(pc_deals)
-            if off_price:
-                official_prices[m["id"]] = off_price
+            yh_deals, yh_off = fetch_yahoo_shopping(m)
+            all_deals.extend(yh_deals)
+            best_off = min([p for p in [off_price, yh_off] if p is not None], default=None)
+            if best_off:
+                official_prices[m["id"]] = best_off
+        if "secondhand" in markets or "tw_ecom" in markets:
+            all_deals.extend(fetch_ruten(m))
         if "secondhand" in markets:
             all_deals.extend(fetch_ptt_secondhand(m))
         all_deals.extend(build_direct_lowprice_cards(m, platforms))
