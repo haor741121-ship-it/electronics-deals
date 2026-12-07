@@ -555,16 +555,22 @@ def send_notifications(alerts: list[dict], models: list[dict], history: dict):
         message = "\n".join(lines)
 
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-    if not discord_url and test_mode:
+    if not discord_url:
         print("[WARN] DISCORD_WEBHOOK_URL secret is empty or not set!")
-    if discord_url:
+    else:
         try:
             payload = json.dumps({"content": message[:1950]}).encode("utf-8")
             req = urllib.request.Request(
-                discord_url, data=payload, headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}
+                discord_url,
+                data=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "User-Agent": "DiscordBot (https://github.com, 1.0)",
+                },
             )
-            urllib.request.urlopen(req, timeout=10)
-            print("[INFO] Sent Discord notification.")
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                print(f"[INFO] Sent Discord notification (HTTP {resp.status}).")
         except Exception as e:
             print(f"[WARN] Discord notification failed: {e}")
 
