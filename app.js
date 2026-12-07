@@ -4,6 +4,15 @@ const STORAGE_LOCAL_PLAT_KEY = 'edeals_local_platforms_v1';
 const STORAGE_FAV_KEY = 'edeals_favorites_v1';
 const STORAGE_HIDDEN_KEY = 'edeals_hidden_v1';
 const STORAGE_PURCHASED_KEY = 'edeals_purchased_v1';
+const STORAGE_THEME_KEY = 'edeals_theme_v1';
+
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+  const btn = document.getElementById('btnThemeToggle');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
+}
+applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || 'dark');
 
 function loadSet(key) {
   try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch { return new Set(); }
@@ -726,13 +735,17 @@ function renderDeals() {
     })
     .map((d) => {
       const model = modelMap.get(d.model_id);
+      const hist = state.history[d.model_id];
+      const officialPrice = model?.official_price_twd || hist?.official_price_twd || null;
       const target = model?.target_price_twd ?? null;
       const isUnderBudget = target != null && d.price_twd != null && d.price_twd <= target;
       const diff = target != null && d.price_twd != null ? target - d.price_twd : -Infinity;
+      const offSaved = officialPrice != null && d.price_twd != null && d.price_twd < officialPrice ? officialPrice - d.price_twd : 0;
+      const offRatio = officialPrice != null && d.price_twd != null && officialPrice > 0 ? d.price_twd / officialPrice : 1;
       const trusted = isDealTrusted(d);
       const trustScore = TRUST_META[d.trust_level]?.score ?? 2;
       const isFav = state.favorites.has(d.url);
-      return { ...d, target_price_twd: target, isUnderBudget, budgetSavings: diff, trusted, trustScore, isFav };
+      return { ...d, target_price_twd: target, officialPrice, offSaved, offRatio, isUnderBudget, budgetSavings: diff, trusted, trustScore, isFav };
     });
 
   const pricedAll = enriched.filter((d) => d.price_twd != null);
@@ -784,6 +797,12 @@ function renderDeals() {
     const atlBadge = d.is_all_time_low ? `<span class="tag tag-atl">🏆 歷史新低</span>` : '';
     const dropBadge = d.price_drop_twd > 0 ? `<span class="tag tag-deal">📉 降 ${fmtPrice(d.price_drop_twd)}</span>` : '';
     const saveBadge = d.isUnderBudget ? `<span class="tag tag-deal">🔥 低於預算省 ${fmtPrice(d.budgetSavings)}</span>` : '';
+    let discountBadge = '';
+    if (d.offSaved > 0 && d.offRatio <= 0.95) {
+      const zhe = Math.round(d.offRatio * 100);
+      const zheText = zhe % 10 === 0 ? `${zhe / 10}折` : `${zhe}折`;
+      discountBadge = `<span class="tag tag-discount">💥 約 ${zheText}（比市價省 ${fmtPrice(d.offSaved)}）</span>`;
+    }
     const featureBadges = (d.trust_badges || [])
       .slice(0, 4)
       .map((b) => `<span class="tag tag-feature">${escapeHtml(b)}</span>`)
@@ -802,7 +821,7 @@ function renderDeals() {
             <span class="tag ${tInfo.cls}">${tInfo.text}</span>
             <span class="tag ${mInfo.cls}">${mInfo.text}</span>
             <span class="tag tag-cond">${cLabel}</span>
-            ${atlBadge}${dropBadge}${saveBadge}${locBadge}${dateBadge}
+            ${atlBadge}${discountBadge}${dropBadge}${saveBadge}${locBadge}${dateBadge}
           </div>
           ${featureBadges ? `<div class="deal-badges" style="margin-top:5px;">${featureBadges}</div>` : ''}
           <div class="deal-model" style="margin-top:8px;">${escapeHtml(d.model_name)}</div>
@@ -1206,6 +1225,13 @@ document.getElementById('btnCopySyncLink').addEventListener('click', async () =>
   } catch {
     prompt('請手動複製這串手機同步連結：', syncUrl);
   }
+});
+
+document.getElementById('btnThemeToggle').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const next = cur === 'light' ? 'dark' : 'light';
+  localStorage.setItem(STORAGE_THEME_KEY, next);
+  applyTheme(next);
 });
 
 document.getElementById('btnPurchased').addEventListener('click', () => {

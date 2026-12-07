@@ -13,6 +13,37 @@
   --radius: 14px;
 }
 
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+}
+
+[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.92); }
+[data-theme="light"] .btn-ghost:hover { background: #e2e8f0; }
+[data-theme="light"] .schedule-pill { color: #2563eb; }
+[data-theme="light"] .deal-price { color: #d97706; }
+[data-theme="light"] .deal-card.under-budget .deal-price { color: #059669; }
+[data-theme="light"] .tag-cond { color: #334155; background: rgba(148,163,184,0.22); }
+[data-theme="light"] .tag-tw { color: #1d4ed8; }
+[data-theme="light"] .tag-used { color: #b45309; }
+[data-theme="light"] .tag-overseas { color: #7e22ce; }
+[data-theme="light"] .tag-trust-high { color: #047857; }
+[data-theme="light"] .tag-trust-med { color: #b45309; }
+[data-theme="light"] .tag-trust-caution { color: #b91c1c; }
+[data-theme="light"] .tag-feature { color: #4338ca; }
+[data-theme="light"] .tag-deal { color: #047857; }
+[data-theme="light"] .tag-atl { color: #a16207; }
+[data-theme="light"] .tag-discount { color: #be123c; }
+[data-theme="light"] .quick-link { color: #1d4ed8; }
+[data-theme="light"] .safe-item { color: #334155; }
+[data-theme="light"] .health-chip.ok { color: #047857; }
+[data-theme="light"] .health-chip.warn { color: #b45309; }
+[data-theme="light"] .health-chip.err { color: #b91c1c; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -169,6 +200,7 @@ body {
 .tag-cond { background: rgba(148,163,184,0.16); color: #cbd5e1; }
 .tag-deal { background: rgba(16,185,129,0.22); color: #34d399; }
 .tag-atl { background: rgba(234,179,8,0.22); color: #fde047; }
+.tag-discount { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
 .tag-trust-high { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
 .tag-trust-med { background: rgba(245,158,11,0.16); color: #fde68a; }
 .tag-trust-caution { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
