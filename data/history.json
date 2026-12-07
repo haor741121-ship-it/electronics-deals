@@ -1,7 +1,7 @@
 {
   "models": {
     "m-cdro6ljw": {
-      "name": "文石 BOOX Go Color (Gen II) 7",
+      "name": "文石 BOOX Go Color 7",
       "all_time_low_twd": 8580,
       "all_time_low_at": "2026-12-07T10:13:42+08:00",
       "previous_low_twd": 8580,
@@ -124,7 +124,7 @@
           "min_price_twd": 8580
         }
       ],
-      "official_price_twd": 8580
+      "official_price_twd": 8151
     },
     "m-3znpgbkb": {
       "name": "mx keys s",
