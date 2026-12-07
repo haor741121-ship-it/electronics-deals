@@ -1,215 +1,8 @@
 {
-  "last_updated": "2026-12-07T10:13:42+08:00",
+  "last_updated": "2026-12-07T10:20:38+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 08:00 與 20:00 (台灣時間)",
   "deals": [
-    {
-      "id": "ptt-watch-2790501",
-      "model_id": "m-hay972js",
-      "model_name": "XIAOMI 手環 9 PRO",
-      "title": "[賣錶] Xiaomi 手環 9 Pro",
-      "price_twd": 1700,
-      "original_price": null,
-      "currency_note": "PTT 二手",
-      "platform": "PTT watch",
-      "market": "secondhand",
-      "condition": "used",
-      "trust_level": "medium",
-      "trust_badges": [
-        "有發票",
-        "可面交",
-        "全新未拆"
-      ],
-      "location": "桃園",
-      "url": "https://www.ptt.cc/bbs/watch/M.1754756739.A.8F3.html",
-      "found_at": "2026-12-07T10:13:42+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "ptt-watch-6791795",
-      "model_id": "m-c0385195",
-      "model_name": "REDMI WATCH 6 NFC",
-      "title": "[賣錶] REDMI Watch 6 NFC（已出售）",
-      "price_twd": 2100,
-      "original_price": null,
-      "currency_note": "PTT 二手",
-      "platform": "PTT watch",
-      "market": "secondhand",
-      "condition": "used",
-      "trust_level": "medium",
-      "trust_badges": [
-        "可面交",
-        "全新未拆"
-      ],
-      "location": "新北",
-      "url": "https://www.ptt.cc/bbs/watch/M.1791894418.A.1E8.html",
-      "found_at": "2026-12-07T10:13:42+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "pchome-DYAIDD-A900K0992",
-      "model_id": "m-c0385195",
-      "model_name": "REDMI WATCH 6 NFC",
-      "title": "REDMI Watch 6 NFC",
-      "price_twd": 2799,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DYAIDD-A900K0992",
-      "found_at": "2026-12-07T10:13:42+08:00"
-    },
-    {
-      "id": "pchome-DYAIDD-A900K228U",
-      "model_id": "m-c0385195",
-      "model_name": "REDMI WATCH 6 NFC",
-      "title": "Watch 6 NFC",
-      "price_twd": 2899,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DYAIDD-A900K228U",
-      "found_at": "2026-12-07T10:13:42+08:00"
-    },
-    {
-      "id": "pchome-DSBE9M-A900JSP79",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "文石 BOOX Go Color (Gen II) 7 吋彩色電子閱讀器 黑色主機+皮套",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP79",
-      "found_at": "2026-12-07T10:13:42+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "pchome-DSBE9M-A900JSP72",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "文石 BOOX Go Color (Gen II) 7 吋彩色電子閱讀器 黑色",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP72",
-      "found_at": "2026-12-07T10:13:42+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "pchome-DCBR00-A900IRFRX",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "Go Color 7 (Gen II) 彩色電子閱讀器 - 黑色",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IRFRX",
-      "found_at": "2026-12-07T10:13:42+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "pchome-DCBR00-A900IR33I",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "Go Color 7 (Gen II) 彩色電子閱讀器 - 黑色",
-      "price_twd": 8580,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DCBR00-A900IR33I",
-      "found_at": "2026-12-07T10:13:42+08:00",
-      "is_all_time_low": true
-    },
-    {
-      "id": "pchome-DSBE9M-A900JSP74",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "文石 BOOX Go Color (Gen II) 7 吋彩色電子閱讀器 黑色主機+手寫筆",
-      "price_twd": 9960,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP74",
-      "found_at": "2026-12-07T10:13:42+08:00"
-    },
-    {
-      "id": "pchome-DSBE9M-A900JSP7Z",
-      "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color (Gen II) 7",
-      "title": "文石 BOOX Go Color (Gen II) 7吋彩色電子閱讀器 黑色主機+皮套+手寫筆",
-      "price_twd": 9960,
-      "original_price": null,
-      "currency_note": "NT$",
-      "platform": "PChome 24h",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "high",
-      "trust_badges": [
-        "大型直營",
-        "7天鑑賞期"
-      ],
-      "location": null,
-      "url": "https://24h.pchome.com.tw/prod/DSBE9M-A900JSP7Z",
-      "found_at": "2026-12-07T10:13:42+08:00"
-    },
     {
       "id": "link-plat-aw0o6i-m-cdro6ljw",
       "model_id": "m-cdro6ljw",
@@ -226,8 +19,8 @@
         "自訂平台"
       ],
       "location": null,
-      "url": "https://tw.carousell.com/",
-      "found_at": "2026-12-07T10:13:42+08:00"
+      "url": "https://tw.carousell.com/search/%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20Gen%20II%207",
+      "found_at": "2026-12-07T10:20:38+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
@@ -245,8 +38,8 @@
         "自訂平台"
       ],
       "location": null,
-      "url": "https://shopee.tw/",
-      "found_at": "2026-12-07T10:13:42+08:00"
+      "url": "https://shopee.tw/search?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20Gen%20II%207&order=asc&sortBy=price",
+      "found_at": "2026-12-07T10:20:38+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-cdro6ljw",
@@ -264,8 +57,8 @@
         "自訂平台"
       ],
       "location": null,
-      "url": "https://www.momoshop.com.tw/",
-      "found_at": "2026-12-07T10:13:42+08:00"
+      "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%20Gen%20II%207&searchType=2",
+      "found_at": "2026-12-07T10:20:38+08:00"
     },
     {
       "id": "link-plat-zrgeoo-m-cdro6ljw",
@@ -284,7 +77,121 @@
       ],
       "location": null,
       "url": "https://world.taobao.com/",
-      "found_at": "2026-12-07T10:13:42+08:00"
+      "found_at": "2026-12-07T10:20:38+08:00"
+    },
+    {
+      "id": "link-plat-aw0o6i-m-hay972js",
+      "model_id": "m-hay972js",
+      "model_name": "XIAOMI 手環 9 PRO",
+      "title": "XIAOMI 手環 9 PRO — 旋轉拍賣 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "旋轉拍賣",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://tw.carousell.com/search/XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO",
+      "found_at": "2026-12-07T10:20:38+08:00"
+    },
+    {
+      "id": "link-plat-m08nim-m-hay972js",
+      "model_id": "m-hay972js",
+      "model_name": "XIAOMI 手環 9 PRO",
+      "title": "XIAOMI 手環 9 PRO — 蝦皮 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "蝦皮",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://shopee.tw/search?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&order=asc&sortBy=price",
+      "found_at": "2026-12-07T10:20:38+08:00"
+    },
+    {
+      "id": "link-plat-6f3koc-m-hay972js",
+      "model_id": "m-hay972js",
+      "model_name": "XIAOMI 手環 9 PRO",
+      "title": "XIAOMI 手環 9 PRO — MOMO 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "MOMO",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&searchType=2",
+      "found_at": "2026-12-07T10:20:38+08:00"
+    },
+    {
+      "id": "link-plat-aw0o6i-m-c0385195",
+      "model_id": "m-c0385195",
+      "model_name": "REDMI WATCH 6 NFC",
+      "title": "REDMI WATCH 6 NFC — 旋轉拍賣 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "旋轉拍賣",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://tw.carousell.com/search/REDMI%20WATCH%206%20NFC",
+      "found_at": "2026-12-07T10:20:38+08:00"
+    },
+    {
+      "id": "link-plat-m08nim-m-c0385195",
+      "model_id": "m-c0385195",
+      "model_name": "REDMI WATCH 6 NFC",
+      "title": "REDMI WATCH 6 NFC — 蝦皮 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "蝦皮",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://shopee.tw/search?keyword=REDMI%20WATCH%206%20NFC&order=asc&sortBy=price",
+      "found_at": "2026-12-07T10:20:38+08:00"
+    },
+    {
+      "id": "link-plat-6f3koc-m-c0385195",
+      "model_id": "m-c0385195",
+      "model_name": "REDMI WATCH 6 NFC",
+      "title": "REDMI WATCH 6 NFC — MOMO 低價搜尋",
+      "price_twd": null,
+      "original_price": null,
+      "currency_note": "自訂平台比價",
+      "platform": "MOMO",
+      "market": "tw_ecom",
+      "condition": "new",
+      "trust_level": "medium",
+      "trust_badges": [
+        "自訂平台"
+      ],
+      "location": null,
+      "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=REDMI%20WATCH%206%20NFC&searchType=2",
+      "found_at": "2026-12-07T10:20:38+08:00"
     }
   ]
 }
