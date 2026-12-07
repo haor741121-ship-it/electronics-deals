@@ -325,6 +325,15 @@
         }
       ],
       "official_price_twd": 2799
+    },
+    "m-ovf72xvf": {
+      "name": "MX KEYS S",
+      "official_price_twd": 2990,
+      "all_time_low_twd": null,
+      "all_time_low_at": null,
+      "previous_low_twd": null,
+      "last_low_twd": null,
+      "snapshots": []
     }
   },
   "notified": {}
