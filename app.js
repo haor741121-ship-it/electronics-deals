@@ -116,6 +116,7 @@ function resolvePlatformUrl(template, encodedQuery) {
     else if (/buy\.yahoo\.com/i.test(tpl)) tpl = 'https://tw.buy.yahoo.com/search/product?p={q}&sort=price_asc';
     else if (/rakuten\.com\.tw/i.test(tpl)) tpl = 'https://www.rakuten.com.tw/search/{q}/?s=2';
     else if (/biggo\.com\.tw/i.test(tpl)) tpl = 'https://biggo.com.tw/s/{q}/?sort=lp';
+    else if (/taobao\.com/i.test(tpl)) tpl = 'https://s.taobao.com/search?q={q}&sort=price-asc';
   }
   return tpl.includes('{q}') ? tpl.replace(/\{q\}/g, encodedQuery) : tpl;
 }
