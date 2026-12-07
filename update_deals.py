@@ -519,17 +519,15 @@ def flag_anomalies_and_update_history(models: list[dict], deals: list[dict], off
     return history, alerts
 
 
-def send_notifications(alerts: list[dict]):
+def send_notifications(alerts: list[dict], models: list[dict], history: dict):
     test_mode = os.environ.get("TEST_NOTIFY", "").lower() == "true"
-    if not alerts and not test_mode:
-        return
 
     if alerts:
         # Keep top 8 cheapest alerts to avoid spam
         alerts.sort(key=lambda x: x["price_twd"])
         top_alerts = alerts[:8]
 
-        lines = ["⚡ 便宜電子產品追蹤通知（低於預算 / 歷史新低）\n"]
+        lines = [f"⚡ 便宜電子產品追蹤通知（{NOW_ISO[5:16].replace('T', ' ')}）\n"]
         for a in top_alerts:
             badges = " / ".join(a["trust_badges"][:3])
             atl_tag = " 🏆歷史新低" if a["is_all_time_low"] else ""
@@ -540,7 +538,21 @@ def send_notifications(alerts: list[dict]):
             )
         message = "\n".join(lines)
     else:
-        message = f"✅ 測試成功！你的「便宜電子產品追蹤看板」已正式串接推播通知（測試時間：{NOW_ISO}）。之後只要出現低於預算或歷史新低商品就會自動通知你！"
+        active_models = [m for m in models if m.get("enabled") is not False]
+        header = (
+            f"✅ 測試成功！便宜3C看板已正式串接（{NOW_ISO[5:16].replace('T', ' ')}）"
+            if test_mode
+            else f"📋 便宜3C看板定時更新回報（{NOW_ISO[5:16].replace('T', ' ')}）"
+        )
+        lines = [header, f"本次掃描 {len(active_models)} 個追蹤型號，目前暫無新的低於預算商品："]
+        hist_models = history.get("models") or {}
+        for m in active_models[:10]:
+            h = hist_models.get(m["id"]) or {}
+            budget = f"預算 ≤ NT${int(m['target_price_twd']):,}" if m.get("target_price_twd") else "不限預算"
+            off = m.get("official_price_twd") or h.get("official_price_twd")
+            off_str = f"｜直營參考價 NT${int(off):,}" if off else ""
+            lines.append(f"• {m['name']}（{budget}{off_str}）")
+        message = "\n".join(lines)
 
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if not discord_url and test_mode:
@@ -621,7 +633,7 @@ def main():
     HISTORY_PATH.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Saved {len(deduped)} deals and updated history at {NOW_ISO}")
 
-    send_notifications(alerts)
+    send_notifications(alerts, models, history)
 
 
 if __name__ == "__main__":

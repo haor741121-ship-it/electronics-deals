@@ -2,8 +2,8 @@ name: Update Electronics Deals (Every 12h)
 
 on:
   schedule:
-    # UTC 00:00 & 12:00 = 台灣時間每日 08:00 與 20:00
-    - cron: '0 0,12 * * *'
+    # UTC 00:17 & 12:17 = 台灣時間每日 08:17 與 20:17（避開整點尖峰較不易被 GitHub 延遲或跳過）
+    - cron: '17 0,12 * * *'
   workflow_dispatch:
     inputs:
       test_notify:
