@@ -1,7 +1,7 @@
 {
   "models": {
     "m-cdro6ljw": {
-      "name": "文石 BOOX Go Color 7",
+      "name": "BOOX Go Color 7",
       "all_time_low_twd": 8580,
       "all_time_low_at": "2026-12-07T10:13:42+08:00",
       "previous_low_twd": 8580,
@@ -264,8 +264,8 @@
       "name": "REDMI WATCH 6 NFC",
       "all_time_low_twd": 2100,
       "all_time_low_at": "2026-12-07T10:13:42+08:00",
-      "previous_low_twd": 2100,
-      "last_low_twd": 2400,
+      "previous_low_twd": 2400,
+      "last_low_twd": 2300,
       "snapshots": [
         {
           "date": "2026-12-04T17:20",
@@ -326,6 +326,10 @@
         {
           "date": "2026-12-08T08:33",
           "min_price_twd": 2400
+        },
+        {
+          "date": "2026-12-08T13:23",
+          "min_price_twd": 2300
         }
       ],
       "official_price_twd": 2799
@@ -341,6 +345,6 @@
     }
   },
   "notified": {
-    "https://www.ptt.cc/bbs/watch/M.1796658779.A.DB0.html": 2400
+    "https://www.ptt.cc/bbs/watch/M.1796658779.A.DB0.html": 2300
   }
 }

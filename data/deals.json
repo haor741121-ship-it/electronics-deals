@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08T08:33:09+08:00",
+  "last_updated": "2026-12-08T13:23:43+08:00",
   "update_source": "github_actions",
   "next_scheduled": "每日 07:35 與 19:35 (台灣時間)",
   "platform_stats": {
@@ -26,28 +26,31 @@
   },
   "deals": [
     {
-      "id": "ptt-watch-1440675",
+      "id": "ptt-watch-5566249",
       "model_id": "m-c0385195",
       "model_name": "REDMI WATCH 6 NFC",
       "title": "[賣錶] 小米 Redmi Watch 6 NFC",
-      "price_twd": 2400,
+      "price_twd": 2300,
       "original_price": null,
       "currency_note": "PTT 二手",
       "platform": "PTT watch",
       "market": "secondhand",
       "condition": "used",
       "trust_level": "medium",
-      "trust_badges": [],
-      "location": null,
+      "trust_badges": [
+        "可面交"
+      ],
+      "location": "台北",
       "posted_at": "12/07",
       "url": "https://www.ptt.cc/bbs/watch/M.1796658779.A.DB0.html",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "found_at": "2026-12-08T13:23:43+08:00",
+      "price_drop_twd": 100
     },
     {
       "id": "link-plat-aw0o6i-m-cdro6ljw",
       "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color 7",
-      "title": "文石 BOOX Go Color 7 — 旋轉拍賣 低價搜尋",
+      "model_name": "BOOX Go Color 7",
+      "title": "BOOX Go Color 7 — 旋轉拍賣 低價搜尋",
       "price_twd": null,
       "original_price": null,
       "currency_note": "自訂平台比價",
@@ -59,14 +62,14 @@
         "自訂平台"
       ],
       "location": null,
-      "url": "https://tw.carousell.com/search/%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%207",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "url": "https://tw.carousell.com/search/BOOX%20Go%20Color%207",
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
       "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color 7",
-      "title": "文石 BOOX Go Color 7 — 蝦皮 低價搜尋",
+      "model_name": "BOOX Go Color 7",
+      "title": "BOOX Go Color 7 — 蝦皮 低價搜尋",
       "price_twd": null,
       "original_price": null,
       "currency_note": "自訂平台比價",
@@ -78,14 +81,14 @@
         "自訂平台"
       ],
       "location": null,
-      "url": "https://shopee.tw/search?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%207&order=asc&sortBy=price",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "url": "https://shopee.tw/search?keyword=BOOX%20Go%20Color%207&order=asc&sortBy=price",
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-cdro6ljw",
       "model_id": "m-cdro6ljw",
-      "model_name": "文石 BOOX Go Color 7",
-      "title": "文石 BOOX Go Color 7 — MOMO 低價搜尋",
+      "model_name": "BOOX Go Color 7",
+      "title": "BOOX Go Color 7 — MOMO 低價搜尋",
       "price_twd": null,
       "original_price": null,
       "currency_note": "自訂平台比價",
@@ -97,65 +100,8 @@
         "自訂平台"
       ],
       "location": null,
-      "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%207&searchType=2",
-      "found_at": "2026-12-08T08:33:09+08:00"
-    },
-    {
-      "id": "link-plat-aw0o6i-m-hay972js",
-      "model_id": "m-hay972js",
-      "model_name": "XIAOMI 手環 9 PRO",
-      "title": "XIAOMI 手環 9 PRO — 旋轉拍賣 低價搜尋",
-      "price_twd": null,
-      "original_price": null,
-      "currency_note": "自訂平台比價",
-      "platform": "旋轉拍賣",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "medium",
-      "trust_badges": [
-        "自訂平台"
-      ],
-      "location": null,
-      "url": "https://tw.carousell.com/search/XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO",
-      "found_at": "2026-12-08T08:33:09+08:00"
-    },
-    {
-      "id": "link-plat-m08nim-m-hay972js",
-      "model_id": "m-hay972js",
-      "model_name": "XIAOMI 手環 9 PRO",
-      "title": "XIAOMI 手環 9 PRO — 蝦皮 低價搜尋",
-      "price_twd": null,
-      "original_price": null,
-      "currency_note": "自訂平台比價",
-      "platform": "蝦皮",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "medium",
-      "trust_badges": [
-        "自訂平台"
-      ],
-      "location": null,
-      "url": "https://shopee.tw/search?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&order=asc&sortBy=price",
-      "found_at": "2026-12-08T08:33:09+08:00"
-    },
-    {
-      "id": "link-plat-6f3koc-m-hay972js",
-      "model_id": "m-hay972js",
-      "model_name": "XIAOMI 手環 9 PRO",
-      "title": "XIAOMI 手環 9 PRO — MOMO 低價搜尋",
-      "price_twd": null,
-      "original_price": null,
-      "currency_note": "自訂平台比價",
-      "platform": "MOMO",
-      "market": "tw_ecom",
-      "condition": "new",
-      "trust_level": "medium",
-      "trust_badges": [
-        "自訂平台"
-      ],
-      "location": null,
-      "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&searchType=2",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=BOOX%20Go%20Color%207&searchType=2",
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-c0385195",
@@ -174,7 +120,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/REDMI%20WATCH%206%20NFC",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-m08nim-m-c0385195",
@@ -193,7 +139,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=REDMI%20WATCH%206%20NFC&order=asc&sortBy=price",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-c0385195",
@@ -212,7 +158,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=REDMI%20WATCH%206%20NFC&searchType=2",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-ovf72xvf",
@@ -231,7 +177,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/MX%20KEYS%20S",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-m08nim-m-ovf72xvf",
@@ -250,7 +196,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=MX%20KEYS%20S&order=asc&sortBy=price",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "found_at": "2026-12-08T13:23:43+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-ovf72xvf",
@@ -269,7 +215,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=MX%20KEYS%20S&searchType=2",
-      "found_at": "2026-12-08T08:33:09+08:00"
+      "found_at": "2026-12-08T13:23:43+08:00"
     }
   ]
 }
