@@ -264,7 +264,7 @@
       "name": "REDMI WATCH 6 NFC",
       "all_time_low_twd": 2100,
       "all_time_low_at": "2026-12-07T10:13:42+08:00",
-      "previous_low_twd": 2400,
+      "previous_low_twd": 2300,
       "last_low_twd": 2300,
       "snapshots": [
         {
@@ -329,6 +329,10 @@
         },
         {
           "date": "2026-12-08T13:23",
+          "min_price_twd": 2300
+        },
+        {
+          "date": "2026-12-08T20:38",
           "min_price_twd": 2300
         }
       ],
