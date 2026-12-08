@@ -19,23 +19,6 @@
       "official_price_twd": null
     },
     {
-      "id": "m-hay972js",
-      "name": "XIAOMI 手環 9 PRO",
-      "category": "手機 / 穿戴",
-      "target_price_twd": 2000,
-      "condition": "any",
-      "markets": [
-        "tw_ecom",
-        "secondhand",
-        "overseas"
-      ],
-      "enabled": true,
-      "created_at": "2026-12-04T05:31:42.638Z",
-      "min_price_twd": null,
-      "exclude_keywords": [],
-      "updated_at": "2026-12-04T07:57:58.504Z"
-    },
-    {
       "id": "m-c0385195",
       "name": "REDMI WATCH 6 NFC",
       "category": "手機 / 穿戴",
