@@ -783,7 +783,7 @@ def send_notifications(alerts: list[dict], models: list[dict], history: dict):
                     "title": "✅ 測試成功！便宜3C看板推播正常" if test_mode else "📋 便宜3C看板定時更新回報",
                     "description": f"本次掃描 **{len(active_models)}** 個追蹤型號，目前暫無新的低於預算商品：\n\n" + ("\n".join(desc_lines) or "尚無啟用型號"),
                     "color": 0x3B82F6,
-                    "footer": {"text": f"台灣時間 {NOW_ISO[5:16].replace('T', ' ')} • 下次自動更新：08:17 / 20:17"},
+                    "footer": {"text": f"台灣時間 {NOW_ISO[5:16].replace('T', ' ')} • 下次自動更新：07:35 / 19:35"},
                 })
                 discord_payload = {"embeds": embeds}
 
@@ -870,7 +870,7 @@ def main():
     output = {
         "last_updated": NOW_ISO,
         "update_source": "github_actions",
-        "next_scheduled": "每日 08:17 與 20:17 (台灣時間)",
+        "next_scheduled": "每日 07:35 與 19:35 (台灣時間)",
         "platform_stats": platform_stats,
         "deals": deduped,
     }
