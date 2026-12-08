@@ -2,12 +2,12 @@ name: Update Electronics Deals (Every 12h)
 
 on:
   schedule:
-    # UTC 00:17 & 12:17 = 台灣時間每日 08:17 與 20:17（避開整點尖峰較不易被 GitHub 延遲或跳過）
-    - cron: '17 0,12 * * *'
+    # UTC 23:35 & 11:35 = 台灣時間每日 07:35 與 19:35（避開全球 UTC 00/12 尖峰，通知更準時落在 08:00 / 20:00 前後）
+    - cron: '35 23,11 * * *'
   workflow_dispatch:
     inputs:
       test_notify:
-        description: '發送一則 Discord / Telegram 測試通知（勾選即可測試串接）'
+        description: '發送一則 Discord 測試通知（勾選即可測試串接）'
         required: false
         default: false
         type: boolean
