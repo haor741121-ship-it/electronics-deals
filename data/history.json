@@ -265,7 +265,7 @@
       "all_time_low_twd": 2100,
       "all_time_low_at": "2026-12-07T10:13:42+08:00",
       "previous_low_twd": 2100,
-      "last_low_twd": 2100,
+      "last_low_twd": 2400,
       "snapshots": [
         {
           "date": "2026-12-04T17:20",
@@ -322,6 +322,10 @@
         {
           "date": "2026-12-07T10:13",
           "min_price_twd": 2100
+        },
+        {
+          "date": "2026-12-08T08:33",
+          "min_price_twd": 2400
         }
       ],
       "official_price_twd": 2799
@@ -336,5 +340,7 @@
       "snapshots": []
     }
   },
-  "notified": {}
+  "notified": {
+    "https://www.ptt.cc/bbs/watch/M.1796658779.A.DB0.html": 2400
+  }
 }

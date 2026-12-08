@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-07T21:42:10+08:00",
+  "last_updated": "2026-12-08T08:33:09+08:00",
   "update_source": "github_actions",
-  "next_scheduled": "每日 08:17 與 20:17 (台灣時間)",
+  "next_scheduled": "每日 07:35 與 19:35 (台灣時間)",
   "platform_stats": {
     "PChome 24h": {
       "found": 0,
@@ -19,12 +19,30 @@
       "errors": 0
     },
     "PTT 二手": {
-      "found": 0,
+      "found": 1,
       "ok": true,
       "errors": 0
     }
   },
   "deals": [
+    {
+      "id": "ptt-watch-1440675",
+      "model_id": "m-c0385195",
+      "model_name": "REDMI WATCH 6 NFC",
+      "title": "[賣錶] 小米 Redmi Watch 6 NFC",
+      "price_twd": 2400,
+      "original_price": null,
+      "currency_note": "PTT 二手",
+      "platform": "PTT watch",
+      "market": "secondhand",
+      "condition": "used",
+      "trust_level": "medium",
+      "trust_badges": [],
+      "location": null,
+      "posted_at": "12/07",
+      "url": "https://www.ptt.cc/bbs/watch/M.1796658779.A.DB0.html",
+      "found_at": "2026-12-08T08:33:09+08:00"
+    },
     {
       "id": "link-plat-aw0o6i-m-cdro6ljw",
       "model_id": "m-cdro6ljw",
@@ -42,7 +60,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%207",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-m08nim-m-cdro6ljw",
@@ -61,7 +79,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%207&order=asc&sortBy=price",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-cdro6ljw",
@@ -80,7 +98,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=%E6%96%87%E7%9F%B3%20BOOX%20Go%20Color%207&searchType=2",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-hay972js",
@@ -99,7 +117,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-m08nim-m-hay972js",
@@ -118,7 +136,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&order=asc&sortBy=price",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-hay972js",
@@ -137,7 +155,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=XIAOMI%20%E6%89%8B%E7%92%B0%209%20PRO&searchType=2",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-c0385195",
@@ -156,7 +174,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/REDMI%20WATCH%206%20NFC",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-m08nim-m-c0385195",
@@ -175,7 +193,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=REDMI%20WATCH%206%20NFC&order=asc&sortBy=price",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-c0385195",
@@ -194,7 +212,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=REDMI%20WATCH%206%20NFC&searchType=2",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-aw0o6i-m-ovf72xvf",
@@ -213,7 +231,7 @@
       ],
       "location": null,
       "url": "https://tw.carousell.com/search/MX%20KEYS%20S",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-m08nim-m-ovf72xvf",
@@ -232,7 +250,7 @@
       ],
       "location": null,
       "url": "https://shopee.tw/search?keyword=MX%20KEYS%20S&order=asc&sortBy=price",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     },
     {
       "id": "link-plat-6f3koc-m-ovf72xvf",
@@ -251,7 +269,7 @@
       ],
       "location": null,
       "url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=MX%20KEYS%20S&searchType=2",
-      "found_at": "2026-12-07T21:42:10+08:00"
+      "found_at": "2026-12-08T08:33:09+08:00"
     }
   ]
 }
