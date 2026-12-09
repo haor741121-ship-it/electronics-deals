@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cloud deal fetcher for GitHub Actions (runs every 12h at 08:00 & 20:00 Asia/Taipei).
+Cloud deal fetcher for GitHub Actions (runs 3x daily at 07:35, 11:35 & 19:35 Asia/Taipei).
 Features:
 - Accent & symbol normalization (e.g., vívoactive -> vivoactive)
 - Trust level & safety badges (官方直營 / 7天鑑賞期 / PTT 有發票・保固內・可面交・地區)
@@ -783,7 +783,7 @@ def send_notifications(alerts: list[dict], models: list[dict], history: dict):
                     "title": "✅ 測試成功！便宜3C看板推播正常" if test_mode else "📋 便宜3C看板定時更新回報",
                     "description": f"本次掃描 **{len(active_models)}** 個追蹤型號，目前暫無新的低於預算商品：\n\n" + ("\n".join(desc_lines) or "尚無啟用型號"),
                     "color": 0x3B82F6,
-                    "footer": {"text": f"台灣時間 {NOW_ISO[5:16].replace('T', ' ')} • 下次自動更新：07:35 / 19:35"},
+                    "footer": {"text": f"台灣時間 {NOW_ISO[5:16].replace('T', ' ')} • 下次自動更新：07:35 / 11:35 / 19:35"},
                 })
                 discord_payload = {"embeds": embeds}
 
@@ -870,7 +870,7 @@ def main():
     output = {
         "last_updated": NOW_ISO,
         "update_source": "github_actions",
-        "next_scheduled": "每日 07:35 與 19:35 (台灣時間)",
+        "next_scheduled": "每日 07:35、11:35 與 19:35 (台灣時間)",
         "platform_stats": platform_stats,
         "deals": deduped,
     }

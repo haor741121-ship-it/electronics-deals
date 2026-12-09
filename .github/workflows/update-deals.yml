@@ -1,9 +1,9 @@
-name: Update Electronics Deals (Every 12h)
+name: Update Electronics Deals (3x Daily)
 
 on:
   schedule:
-    # UTC 23:35 & 11:35 = 台灣時間每日 07:35 與 19:35（避開全球 UTC 00/12 尖峰，通知更準時落在 08:00 / 20:00 前後）
-    - cron: '35 23,11 * * *'
+    # UTC 23:35, 03:35 & 11:35 = 台灣時間每日 07:35、11:35 與 19:35（避開整點尖峰，通知更準時落在 08:00 / 12:00 / 20:00 前後）
+    - cron: '35 3,11,23 * * *'
   workflow_dispatch:
     inputs:
       test_notify:
