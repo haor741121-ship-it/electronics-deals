@@ -366,6 +366,10 @@
         {
           "date": "2026-12-11T13:10",
           "min_price_twd": 2300
+        },
+        {
+          "date": "2026-12-11T20:55",
+          "min_price_twd": 2300
         }
       ],
       "official_price_twd": 2799
